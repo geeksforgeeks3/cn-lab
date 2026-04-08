@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Wireshark Protocol Analysis Labs</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto">
+<style>
+body,h1,h2,h3,h4,h5,h6 {font-family: "Roboto", sans-serif}
+.w3-sidebar { z-index: 3; width: 250px; top: 0; bottom: 0; height: inherit; }
+code { background-color: #f4f4f4; padding: 2px 5px; border-radius: 4px; font-family: Consolas, monospace; color: #d63384; font-size: 1.05em;}
+pre { background-color: #272822; color: #f8f8f2; padding: 15px; overflow-x: auto; border-radius: 5px; }
+pre code { background-color: transparent !important; color: inherit !important; padding: 0; font-size: inherit; }
+.filter-box { background-color: #e7f3fe; border-left: 6px solid #2196F3; padding: 15px; margin-bottom: 15px; font-size: 15px;}
+.theory-box { background-color: #f9f9f9; border-left: 6px solid #4CAF50; padding: 15px; margin-bottom: 15px;}
+.beginner-box { background-color: #fff8e1; border-left: 6px solid #ffc107; padding: 15px; margin-bottom: 20px;}
+.step-text { font-size: 16px; line-height: 1.6; margin-bottom: 10px; }
+.highlight { font-weight: bold; color: #d32f2f; }
+</style>
+</head>
+<body>
+
+<header class="w3-bar w3-teal w3-hide-large w3-large">
+  <button class="w3-bar-item w3-button w3-teal w3-hover-white" onclick="w3_open()">&#9776;</button>
+  <span class="w3-bar-item">CN Lab Exam Prep</span>
+</header>
+
+<nav class="w3-sidebar w3-bar-block w3-collapse w3-large w3-theme-l5 w3-animate-left" id="mySidebar">
+  <a href="javascript:void(0)" onclick="w3_close()" class="w3-right w3-xlarge w3-padding-large w3-hover-black w3-hide-large" title="Close Menu">
+    <i class="fa fa-remove"></i>
+  </a>
+  <h4 class="w3-bar-item"><b>CN Lab Exam Prep</b></h4>
+  <a class="w3-bar-item w3-button w3-hover-black" href="index.html">Home</a>
+  <a class="w3-bar-item w3-button w3-hover-black" href="experiment_2_and_3.html">Exp 2 & 3: Error Detection & Hamming</a>
+  <a class="w3-bar-item w3-button w3-hover-black" href="experiment_4.html">Exp 4: TCP Client-Server</a>
+  <a class="w3-bar-item w3-button w3-hover-black" href="experiment_5.html">Exp 5: ARQ Protocols</a>
+  <a class="w3-bar-item w3-button w3-hover-black" href="experiment_6.html">Exp 6: IPv4 & Subnetting</a>
+  <a class="w3-bar-item w3-button w3-hover-black" href="experiment_7.html">Exp 7: Routing Algorithms</a>
+  <a class="w3-bar-item w3-button w3-hover-black" href="experiment_9.html">Exp 9: Packet Tracer Labs</a>
+  <a class="w3-bar-item w3-button w3-hover-black w3-teal" href="wireshark.html">Wireshark Analysis</a>
+</nav>
+
+<div class="w3-overlay w3-hide-large" onclick="w3_close()" style="cursor:pointer" title="close side menu" id="myOverlay"></div>
+
+<div class="w3-main" style="margin-left:250px">
+
+  <div class="w3-container w3-padding-32">
+    <h1 class="w3-text-teal">Wireshark Labs (Ultimate Beginner Guide)</h1>
+    <p>This page assumes you have literally just opened Wireshark for the very first time and have no idea what it is. Follow every single step exactly as written, and you will become a packet-sniffing expert.</p>
+
+    <div class="beginner-box w3-card-2">
+      <h3 class="w3-text-orange"><b>🚦 Absolute Basics: How to click around Wireshark</b></h3>
+      <p>Wireshark is a program that secretly listens to all the invisible internet traffic entering and leaving your computer. Before you do anything, you need to understand the Wireshark screen:</p>
+      <ul>
+        <li><b>How to Start Listening (Capturing):</b> When you open Wireshark, double-click your main internet connection (usually called "Wi-Fi" or "Ethernet") in the center list. Numbers will instantly start flying down your screen. This means it is working!</li>
+        <li><b>How to Stop Listening:</b> Look at the very top-left of the screen. Click the <b>Red Square</b> button to stop the capture so you can read the data.</li>
+        <li><b>The 3 Magic Windows:</b> Your screen is divided into 3 horizontal sections. 
+            <ol>
+                <li><i>Top Window (Packet List):</i> This is a list of every single message (packet) sent or received, one per row.</li>
+                <li><i>Middle Window (Packet Details):</i> If you click a row in the top window, this middle window lets you click little arrows <code>></code> to open folders and see the hidden data inside that specific packet.</li>
+                <li><i>Bottom Window (Packet Bytes):</i> Raw computer code (hexadecimal). You can mostly ignore this.</li>
+            </ol>
+        </li>
+        <li><b>The Filter Bar:</b> At the very top of the screen, there is a long text box. Your computer sends thousands of packets a second. You will type codes into this bar and press <b>Enter</b> on your keyboard to hide the junk and only see what you are looking for.</li>
+      </ul>
+    </div>
+
+    <div class="w3-card-4 w3-margin-bottom w3-padding">
+      <h2 class="w3-text-teal">Experiment 9.1: TCP Connection Establishment & Termination</h2>
+      
+      <h3>Aim</h3>
+      <p>To record a computer making a reliable internet connection (TCP) and show how it says "hello" (the 3-way handshake) and how it politely hangs up the phone (the 4-step FIN close).</p>
+
+      <h3>Theory / Background</h3>
+      <div class="theory-box">
+        <p><b>What is TCP?</b> TCP is a set of rules for the internet. Before your computer can download a webpage, it must call the server to make sure it's awake. This is called a Handshake.</p>
+        <ul>
+            <li><b>The 3-Way Handshake (Saying Hello):</b>
+                <br>1. <code>SYN</code> (Synchronize): Your computer says "Hi, are you there? I want to connect."
+                <br>2. <code>SYN-ACK</code> (Synchronize-Acknowledge): Server says "Hi! Yes I am here, let's connect."
+                <br>3. <code>ACK</code> (Acknowledge): Your computer says "Great, I heard you. I am sending data now."
+            </li>
+            <li><b>The 4-Step Close (Saying Goodbye politely):</b>
+                <br>When the download is done, they use <code>FIN</code> (Finish) packets. Your computer says "I'm done" (FIN). Server says "Okay" (ACK). Server then says "I'm also done" (FIN). Your computer says "Okay" (ACK).
+            </li>
+        </ul>
+      </div>
+
+      <h3>Step-by-Step Procedure</h3>
+      <ol>
+        <li class="step-text">Open Wireshark. Double-click your "Wi-Fi" or "Ethernet" connection to start capturing packets.</li>
+        <li class="step-text">Open your internet browser and go to any website (like <code>http://example.com</code>). Wait for it to load.</li>
+        <li class="step-text">Go back to Wireshark. Look at the top-left corner and click the <b>Red Square</b> to stop capturing.</li>
+        <li class="step-text"><span class="highlight">Find the conversation:</span> There is too much junk on screen. Look at the top window (the packet list). Scroll until you find a packet that says "TCP" in the Protocol column. Right-click that packet, move your mouse down to <b>Follow</b>, and click <b>TCP Stream</b>.</li>
+        <li class="step-text">A window with text will pop up. Close that text window. You will notice the Filter Bar at the top is now filled with a code (like <code>tcp.stream eq 0</code>). You have successfully isolated just one conversation!</li>
+        <li class="step-text"><span class="highlight">Look at the Handshake:</span> Look at the very first packet in the top window list. Click it once. Look at the "Info" column on the far right. It should say <code>[SYN]</code>.</li>
+        <li class="step-text">Look at the Middle Window (Packet Details). Click the little arrow <code>></code> next to <b>Transmission Control Protocol</b> to expand it. Scroll down and click the arrow next to <b>Flags</b>. You will see that the "Syn" bit is set to 1 (True), and the "Ack" bit is set to 0 (False).</li>
+        <li class="step-text"><span class="highlight">Draw a Graph:</span> Look at the very top menu bar of the Wireshark program. Click <b>Statistics</b>, then click <b>Flow Graph</b>. At the bottom of the window that pops up, change the "Flow type" drop-down menu to <b>TCP</b>. You will see a beautiful diagram with arrows showing the SYN, SYN-ACK, ACK, and FIN messages going back and forth!</li>
+      </ol>
+
+      <div class="filter-box">
+        <b>Filters to type into the top Filter Bar (Press Enter after typing):</b><br>
+        To find the first "Hello" (Client SYN): <code>tcp.flags.syn == 1 && tcp.flags.ack == 0</code><br>
+        To find the Server's reply (SYN-ACK): <code>tcp.flags.syn == 1 && tcp.flags.ack == 1</code><br>
+        To find the final "Hello" (Client ACK): <code>tcp.flags.ack == 1 && tcp.flags.syn == 0</code><br>
+        To find the "Goodbye" messages (FIN): <code>tcp.flags.fin == 1</code>
+      </div>
+
+      <h3>Expected Observations & Results</h3>
+      <p><b>Interpretation:</b> You will see the Sequence numbers going up as data is sent. If the 3-way handshake is missing, the connection fails. You successfully proved that computers perform a polite greeting and goodbye routine.</p>
+    </div>
+
+    <div class="w3-card-4 w3-margin-bottom w3-padding">
+      <h2 class="w3-text-teal">Experiment 9.2: Filter the TCP Termination Requests</h2>
+      
+      <h3>Aim</h3>
+      <p>To use Wireshark's filter bar to hide all normal traffic and ONLY show packets where a connection is being closed (FIN) or violently crashed (RST).</p>
+
+      <h3>Theory / Background</h3>
+      <div class="theory-box">
+        <p>In Experiment 9.1 we learned that <code>FIN</code> is a polite goodbye. Both computers agree to hang up the phone. <br>
+        However, sometimes things crash. An <code>RST</code> (Reset) packet is the network equivalent of slamming the phone down and ripping the cord out of the wall. It happens if a website crashes, if your school's firewall blocks a connection, or if a hacker is trying to scan your computer. A network admin looks for RST packets to find broken things.</p>
+      </div>
+
+      <h3>Step-by-Step Procedure</h3>
+      <ol>
+        <li class="step-text">You can use the capture you already stopped from Experiment 9.1.</li>
+        <li class="step-text"><span class="highlight">Find polite goodbyes:</span> Click the long text box at the very top of Wireshark (the Filter Bar). Delete anything in there. Type exactly <code>tcp.flags.fin == 1</code> and press the <b>Enter</b> key on your keyboard.</li>
+        <li class="step-text">Look at the top window. Every packet listed here is trying to close a connection. Click on the first one. Look down at the Middle Window (Packet Details), expand <b>Transmission Control Protocol</b>, and take note of the Sequence Number (Seq) and Acknowledgment Number (Ack).</li>
+        <li class="step-text"><span class="highlight">Find violent crashes:</span> Click the Filter Bar at the top again. Delete the text. Type exactly <code>tcp.flags.reset == 1</code> and press the <b>Enter</b> key.</li>
+        <li class="step-text">If the top window is completely empty, congratulations! Your network is healthy and nothing crashed. If you see packets, click one, and try to figure out which website IP address suddenly dropped the connection.</li>
+      </ol>
+
+      <div class="filter-box">
+        <b>Filters to type into the top Filter Bar (Press Enter after typing):</b><br>
+        Show me polite goodbyes only: <code>tcp.flags.fin == 1</code><br>
+        Show me violent crashes only: <code>tcp.flags.reset == 1</code><br>
+        Show me BOTH at the same time: <code>tcp.flags.fin == 1 || tcp.flags.reset == 1</code> (Note: The <code>||</code> means "OR").
+      </div>
+
+      <h3>Expected Observations & Results</h3>
+      <p><b>Interpretation:</b> FIN packets will always have corresponding ACK packets (because the computers agree to close). RST packets will be totally alone—they instantly kill the connection with no "okay" required.</p>
+    </div>
+
+    <div class="w3-card-4 w3-margin-bottom w3-padding">
+      <h2 class="w3-text-teal">Experiment 9.3: Depict Flowgraph and I/O Graph</h2>
+      
+      <h3>Aim</h3>
+      <p>To use Wireshark's built-in drawing tools to generate visual charts of how data moves over time.</p>
+
+      <h3>Theory / Background</h3>
+      <div class="theory-box">
+        <p>Looking at thousands of lines of text is hard. Visual graphs make network problems obvious.<br>
+        <b>Flow Graphs:</b> This draws a "ladder". It puts your computer on the left, the server on the right, and draws arrows between them. You can literally see who spoke to who first.<br>
+        <b>I/O Graphs (Input/Output):</b> This is a standard line-chart (like a stock market graph). Time is on the bottom (X-axis), and the amount of data downloaded is on the side (Y-axis). It helps you see massive "spikes" of internet traffic.</p>
+      </div>
+
+      <h3>Step-by-Step Procedure</h3>
+      <ol>
+        <li class="step-text">You can use your existing stopped capture.</li>
+        <li class="step-text"><span class="highlight">Make a Flow Graph:</span> Look at the very top menu bar of Wireshark. Click <b>Statistics</b>. In the menu that drops down, click <b>Flow Graph</b>.</li>
+        <li class="step-text">At the bottom of the pop-up window, look for the "Flow type" drop-down menu. Click it and change it from "All" to <b>TCP</b>. Look at the arrows drawing the communication. Close the window when done.</li>
+        <li class="step-text"><span class="highlight">Make an I/O Graph:</span> Look at the top menu bar again. Click <b>Statistics</b>. Click <b>I/O Graph</b>. A chart window will pop up.</li>
+        <li class="step-text">Look below the chart. You will see a table with checkboxes. Click the <b>"+" (Plus)</b> button to add a new line to the chart.</li>
+        <li class="step-text">In the new row, double-click under the "Name" column and type <b>TCP Traffic</b>. Double-click under the "Display Filter" column and type <code>tcp</code>.</li>
+        <li class="step-text">Click the <b>"+" (Plus)</b> button again to add another line. Name it <b>UDP Traffic</b>. Type <code>udp</code> in the "Display Filter" column.</li>
+        <li class="step-text">Look below the table. Change the <b>Y Axis</b> drop-down menu from "Packets/tick" to <b>Bytes/tick</b>. This now shows you exactly how much data was downloading every single second! Close the window when done.</li>
+      </ol>
+
+      <h3>Expected Observations & Results</h3>
+      <p><b>Interpretation:</b> The Flow Graph visually showed us the exact sequence of handshakes and delays. The I/O Graph allowed us to overlay different types of traffic (TCP and UDP) on top of each other to compare which one was using more internet bandwidth at any given second.</p>
+    </div>
+
+    <div class="w3-card-4 w3-margin-bottom w3-padding">
+      <h2 class="w3-text-teal">Experiment 9.4: TCP Retransmissions & Packet Loss</h2>
+      
+      <h3>Aim</h3>
+      <p>To find out if your internet connection is dropping data by searching for "Retransmissions", and to do the math to calculate your Packet Loss Ratio.</p>
+
+      <h3>Theory / Background</h3>
+      <div class="theory-box">
+        <p>The internet is messy. Wires get interference, routers get overloaded, and packets get dropped and disappear forever. <br>
+        Because TCP is "reliable", it checks to see if packets arrived. If the server sends you packets #1, #2, and #4, your computer realizes #3 is missing. Your computer will immediately yell back to the server: "I only got up to #2!" three times in a row. This is called a <b>Duplicate ACK</b>. <br>
+        When the server hears this 3 times, it instantly resends packet #3. This is called a <b>Fast Retransmit</b>. If it takes too long and a timer expires, it is just a normal <b>Retransmission</b>.</p>
+      </div>
+
+      <h3>Step-by-Step Procedure</h3>
+      <ol>
+        <li class="step-text"><span class="highlight">Get some data:</span> Double-click your Wi-Fi interface to start a new capture. Go to your browser and download a large file (or watch a YouTube video for 10 seconds). Go back to Wireshark and click the <b>Red Square</b> to stop.</li>
+        <li class="step-text"><span class="highlight">Find Retransmissions:</span> Click the Filter Bar at the very top. Type exactly <code>tcp.analysis.retransmission</code> and press <b>Enter</b>.</li>
+        <li class="step-text">Look at the very bottom-right corner of the entire Wireshark window. You will see text that says something like <code>Packets: 5000 · Displayed: 12</code>. That number "12" is how many packets were lost and had to be resent. <b>Write that number down.</b> Let's call it the "Lost Number".</li>
+        <li class="step-text"><span class="highlight">Find Total Packets:</span> Click the Filter Bar at the top. Delete the text. Type exactly <code>tcp.len > 0</code> and press <b>Enter</b>.</li>
+        <li class="step-text">Look at the bottom-right corner again. Look at the <code>Displayed:</code> number. This is the total number of packets that actually contained data. <b>Write that number down.</b> Let's call it the "Total Number".</li>
+        <li class="step-text"><span class="highlight">Do the Math:</span> Grab a calculator. Divide your "Lost Number" by your "Total Number". Multiply by 100. That percentage is your Packet Loss Ratio!</li>
+      </ol>
+
+      <div class="filter-box">
+        <b>Filters to type into the top Filter Bar (Press Enter after typing):</b><br>
+        Find standard Retransmissions: <code>tcp.analysis.retransmission</code><br>
+        Find Fast Retransmits: <code>tcp.analysis.fast_retransmission</code><br>
+        Find Duplicate ACKs (The warning yells): <code>tcp.analysis.duplicate_ack</code><br>
+        Find Total Data Packets: <code>tcp.len > 0</code>
+      </div>
+
+      <h3>Expected Observations & Results</h3>
+      <p><b>Interpretation:</b> If you saw packets with black backgrounds and red text, Wireshark highlights those as errors (retransmissions). We successfully proved that when the internet drops a packet, TCP's congestion control automatically detects it using duplicate ACKs and resends the lost data to ensure the file doesn't corrupt.</p>
+    </div>
+
+    <div class="w3-card-4 w3-margin-bottom w3-padding">
+      <h2 class="w3-text-teal">Experiment 9.5: Round Trip Time (RTT) Efficiency</h2>
+      
+      <h3>Aim</h3>
+      <p>Compare the delay (RTT) between two different servers and use graphs to prove why a lower RTT results in faster download speeds.</p>
+
+      <h3>Theory / Background</h3>
+      <div class="theory-box">
+        <p><b>RTT (Round Trip Time):</b> If you play video games, you know this as "Ping". It is the exact amount of milliseconds it takes for your data to reach a server in another city, and for the server's reply to come all the way back to you. <br>
+        <b>Why does it matter?</b> TCP is cautious. It sends a chunk of data, then STOPS and waits for a reply before sending more. If the server is in your city (Low RTT), the reply comes instantly, and TCP can send data incredibly fast. If the server is in Australia (High RTT), TCP spends a lot of time waiting, making your download speed very slow.</p>
+      </div>
+
+      <h3>Step-by-Step Procedure</h3>
+      <ol>
+        <li class="step-text">Start a new capture in Wireshark (<i>Capture -> Start</i>).</li>
+        <li class="step-text">Open your browser. Go to a local website (like your university website). Then open a new tab and go to a website far away (like a website based in Japan or Australia).</li>
+        <li class="step-text">Go back to Wireshark. Click the <b>Red Square</b> to stop the capture.</li>
+        <li class="step-text"><span class="highlight">Analyze Server 1:</span> Click the Filter Bar at the top. Type exactly <code>tcp.stream == 0</code> and press <b>Enter</b>. (This filters out everything except the very first website connection).</li>
+        <li class="step-text">Look at the top menu bar. Click <b>Statistics</b>, move down to <b>TCP Stream Graphs</b>, and click <b>Round Trip Time</b>. A graph will pop up showing the delay in milliseconds. Note if the dots are low on the graph (fast) or high up (slow). Close the graph window.</li>
+        <li class="step-text"><span class="highlight">Analyze Server 2:</span> Go back to the Filter Bar at the top. Change the number to a 1, so it says <code>tcp.stream == 1</code>, and press <b>Enter</b>.</li>
+        <li class="step-text">Click <b>Statistics</b> -> <b>TCP Stream Graphs</b> -> <b>Round Trip Time</b>. Look at this new graph and compare it to the first one.</li>
+      </ol>
+
+      <h3>Expected Observations & Results</h3>
+      <p><b>Interpretation:</b> The connection with the lower RTT has a shorter "ACK turnaround time" (the time it spends waiting). Because it waits less, the TCP congestion window is allowed to grow faster, which results in a much higher download speed (throughput) for small windows.</p>
+    </div>
+
+    <div class="w3-card-4 w3-margin-bottom w3-padding">
+      <h2 class="w3-text-teal">Experiment 9.6: TCP Window Scaling</h2>
+      
+      <h3>Aim</h3>
+      <p>Understand how modern computers "hack" old TCP rules to achieve gigabit download speeds using a feature called Window Scaling.</p>
+
+      <h3>Theory / Background</h3>
+      <div class="theory-box">
+        <p><b>The Window:</b> In TCP, the "Window" is how much data a computer is allowed to send before it is forced to stop and wait for a reply. When TCP was invented in the 1980s, they hardcoded the maximum window size to 65,535 bytes (a tiny amount). On modern fiber-optic internet, stopping every 64KB makes the internet painfully slow.<br>
+        <b>The Solution:</b> During the initial 3-way handshake (the SYN packets), modern computers whisper a secret code to each other called a "Window Scale Option". They agree to take that 64KB limit and multiply it (e.g., multiply by 256). This turns a tiny 64KB limit into a massive 16 Megabyte window, allowing for continuous, high-speed downloading!</p>
+      </div>
+
+      <h3>Step-by-Step Procedure</h3>
+      <ol>
+        <li class="step-text">You can use any capture from the previous experiments where you downloaded something.</li>
+        <li class="step-text">Click the Filter Bar at the top. Type <code>tcp.flags.syn == 1</code> and press <b>Enter</b>. This shows only the very first "Hello" packets of every connection.</li>
+        <li class="step-text">Click the very first packet in the list.</li>
+        <li class="step-text">Look down at the Middle Window (Packet Details). Click the arrow <code>></code> to expand <b>Transmission Control Protocol</b>.</li>
+        <li class="step-text">Scroll down inside that section and click the arrow <code>></code> to expand <b>Options</b>.</li>
+        <li class="step-text">Look for the line that says <code>Window scale: X (multiply by Y)</code>. This proves Window Scaling is active!</li>
+        <li class="step-text"><span class="highlight">Watch it in action:</span> Still in the middle window, scroll slightly up to find the line <code>Window size value: X</code>. Right-click that line, and click <b>Apply as Column</b>. Look below it for <code>Calculated window size: Y</code>. Right-click that line, and click <b>Apply as Column</b>. Now clear your top filter, scroll through your packets, and watch how massively the "Calculated" window grows compared to the old "Value"!</li>
+      </ol>
+
+      <h3>Expected Observations & Results</h3>
+      <p><b>Interpretation:</b> The Window Scale option acts as a multiplier to the advertised window. Because internet download speed (Throughput) is mathematically equal to <code>(Effective_Window) ÷ RTT</code>, proving that Window Scaling is turned on explains how your computer achieves high-bandwidth downloads on high-latency links.</p>
+    </div>
+
+    <div class="w3-card-4 w3-margin-bottom w3-padding">
+      <h2 class="w3-text-teal">Experiment 9.7: HTTPS (TLS) Handshake & Cipher Suites</h2>
+      
+      <h3>Aim</h3>
+      <p>Capture secure, encrypted website traffic (HTTPS) and watch how the two computers negotiate which secret encryption language (Cipher Suite) to use before sending data.</p>
+
+      <h3>Theory / Background</h3>
+      <div class="theory-box">
+        <p>If you use regular HTTP, everything you type (including passwords) is sent in plain text, and anyone with Wireshark can read it. <b>HTTPS</b> uses TLS (Transport Layer Security) to scramble the data into unreadable garbage.<br>
+        Before they can scramble data, the computers must agree on a math algorithm (a Cipher).<br>
+        1. Your computer sends a <b>Client Hello</b> saying "I know how to speak encryption math languages A, B, and C."<br>
+        2. The Server replies with a <b>Server Hello</b> saying "Okay, I prefer language B. Let's use that. Also, here is my digital ID Card (Certificate) to prove I am the real website."</p>
+      </div>
+
+      <h3>Step-by-Step Procedure</h3>
+      <ol>
+        <li class="step-text">Start a new capture (<i>Capture -> Start</i>). Open your browser and go to a secure website like <code>https://google.com</code>.</li>
+        <li class="step-text">Go back to Wireshark and click the <b>Red Square</b> to stop the capture.</li>
+        <li class="step-text">Click the Filter Bar at the top. Type exactly <code>tls.handshake</code> (or <code>ssl.handshake</code> if you have an older Wireshark) and press <b>Enter</b>.</li>
+        <li class="step-text">Look at the top window. Find a packet where the "Info" column says <b>Client Hello</b>. Click it.</li>
+        <li class="step-text">Look at the Middle Window (Packet Details). Click the arrow <code>></code> to expand <b>Transport Layer Security</b>. Then expand <b>TLS Record Layer</b> &rarr; expand <b>Handshake Protocol: Client Hello</b> &rarr; expand <b>Cipher Suites</b>. Look at the long list of all the encryption languages your browser offered!</li>
+        <li class="step-text">Now go back to the top window and find the packet that says <b>Server Hello</b>. Click it.</li>
+        <li class="step-text">Expand the exact same folders in the middle window. Look for the line <code>Cipher Suite:</code>. This is the exact math language the server chose to use!</li>
+        <li class="step-text">In the top window, find the packet that says <b>Certificate</b>. Click it and expand the folders in the middle window to see the digital ID card of the website.</li>
+      </ol>
+
+      <h3>Expected Observations & Results</h3>
+      <p><b>Interpretation:</b> The server looks at your browser's offered list and selects the strongest encryption cipher that it also supports. Once this handshake is finished, all future packets will just be labeled "Application Data", meaning the data is fully encrypted and impossible for Wireshark to read.</p>
+    </div>
+
+    <div class="w3-card-4 w3-margin-bottom w3-padding">
+      <h2 class="w3-text-teal">Experiment 9.8: DNS Resolution Time & Caching</h2>
+      
+      <h3>Aim</h3>
+      <p>Measure exactly how long it takes to convert a website name (like google.com) into an IP address, and see how your computer "remembers" (caches) it to load pages faster.</p>
+
+      <h3>Theory / Background</h3>
+      <div class="theory-box">
+        <p><b>DNS (Domain Name System):</b> Computers only understand numbers (IP Addresses like 142.250.190.46), not English names. DNS is the internet's phonebook. When you type a name, your computer sends a message to a DNS Server asking, "What is the IP number for this name?"<br>
+        <b>Caching:</b> Looking up the phonebook takes time. To save time, once your computer gets the answer, it saves it in a local memory called a "Cache". If you visit the website again 5 minutes later, it doesn't need to ask the DNS server over the internet; it just looks in its own fast memory.</p>
+      </div>
+
+      <h3>Step-by-Step Procedure</h3>
+      <ol>
+        <li class="step-text"><span class="highlight">Clear your memory:</span> Open your computer's Command Prompt (Windows) or Terminal (Mac). Type <code>ipconfig /flushdns</code> (Windows) or <code>sudo dscacheutil -flushcache</code> (Mac) and press Enter. This wipes your computer's memory blank.</li>
+        <li class="step-text">Start a Wireshark capture. Open your browser and go to a random website you haven't visited today. Stop the capture.</li>
+        <li class="step-text">Click the Filter Bar at the top. Type exactly <code>dns</code> and press <b>Enter</b>.</li>
+        <li class="step-text">In the top window, find the packet that says <b>Standard query</b> (This is your computer asking the question). Note the exact Time listed in the "Time" column.</li>
+        <li class="step-text">Find the very next packet that says <b>Standard query response</b> (This is the server answering). Note the exact Time. Grab a calculator and subtract the Query time from the Response time. This is your "DNS Resolution Time".</li>
+        <li class="step-text"><span class="highlight">Test the Cache:</span> Start a brand new Wireshark capture. Go to your browser and type in that <b>EXACT SAME</b> website you just visited. Stop the capture.</li>
+        <li class="step-text">Filter for <code>dns</code> again. You will notice there are no DNS queries for that website, or the response time is essentially zero! This is because your computer used its Cache.</li>
+      </ol>
+
+      <h3>Expected Observations & Results</h3>
+      <p><b>Interpretation:</b> Initial queries to an uncached resolver take a long time because the query has to travel across the internet. Re-querying the exact same domain is lightning fast because the computer skips the internet lookup and uses its cached Authoritative Answer (AA).</p>
+    </div>
+
+    <div class="w3-card-4 w3-margin-bottom w3-padding">
+      <h2 class="w3-text-teal">Experiment 9.9: Compare HTTP/1.1 vs HTTP/2</h2>
+      
+      <h3>Aim</h3>
+      <p>Compare older web technology (HTTP/1.1) with modern web technology (HTTP/2) to see why HTTP/2 loads websites so much faster using "Multiplexing".</p>
+
+      <h3>Theory / Background</h3>
+      <div class="theory-box">
+        <p><b>HTTP/1.1</b> is like a single-lane road. If a website has an HTML file, an Image, and a Video, HTTP/1.1 must download the HTML, wait for it to finish, then download the Image, wait for it to finish, etc. To speed this up, it forces your computer to open 6 different TCP connections at the same time, which is heavy and wastes resources.<br>
+        <b>HTTP/2</b> is like a multi-lane highway. It uses <b>Multiplexing</b>. This means it opens just ONE single TCP connection, but sends the HTML, Image, and Video all at the exact same time simultaneously. It also uses "HPACK" to compress the text headers to save space.</p>
+      </div>
+
+      <h3>Step-by-Step Procedure</h3>
+      <ol>
+        <li class="step-text"><span class="highlight">Capture HTTP/1.1:</span> Open your computer's Command Prompt/Terminal. Type exactly <code>curl --http1.1 http://example.com</code> and press Enter. (If you have Wireshark capturing, stop it after you do this).</li>
+        <li class="step-text">Click the Filter Bar. Type exactly <code>http</code> and press <b>Enter</b>.</li>
+        <li class="step-text">Click a packet. Look at the Middle Window (Packet Details). Expand <b>Hypertext Transfer Protocol</b>. You will see plain English text (like "GET / HTTP/1.1"). It is uncompressed and easy to read.</li>
+        <li class="step-text"><span class="highlight">Capture HTTP/2:</span> Start a new capture. Open a modern web browser and go to a major website (like google.com). Stop the capture.</li>
+        <li class="step-text">Click the Filter Bar. Type exactly <code>http2</code> and press <b>Enter</b>.</li>
+        <li class="step-text">Click a packet. In the Middle Window, expand <b>HyperText Transfer Protocol 2</b>. Notice that the headers are no longer plain text (they are compressed using HPACK). Look closely for a field called <b>Stream ID</b>. Seeing different numbers here proves that "Multiplexing" is happening over a single connection!</li>
+      </ol>
+
+      <h3>Expected Observations & Results</h3>
+      <p><b>Interpretation:</b> HTTP/2 reduces header overhead by compressing them, and offers concurrent streams via Multiplexing. This completely removes the "waiting in line" problem of HTTP/1.1, resulting in much lower latency (wait time) when loading modern web pages.</p>
+    </div>
+
+    <div class="w3-card-4 w3-margin-bottom w3-padding">
+      <h2 class="w3-text-teal">Experiment 9.10: TCP vs UDP Throughput</h2>
+      
+      <h3>Aim</h3>
+      <p>Compare the raw speed (throughput) of careful TCP versus reckless UDP by analyzing the total bytes transferred.</p>
+
+      <h3>Theory / Background</h3>
+      <div class="theory-box">
+        <p><b>TCP is a careful driver:</b> It uses "Congestion Control". If it notices the internet highway is getting jammed (packets dropping), it hits the brakes and slows down your download to prevent data corruption. <br>
+        <b>UDP is a reckless driver:</b> It has absolutely no congestion control. It will blast data onto the internet highway at 100% maximum speed no matter what. This gives it massive speed (Throughput), but if the highway is busy, half of your data will crash and disappear forever (Packet Loss).</p>
+      </div>
+
+      <h3>Step-by-Step Procedure</h3>
+      <ol>
+        <li class="step-text">Use a network tool (like <code>iperf</code>) to send a massive amount of TCP data to a server, then do it again using UDP. Capture all of this in Wireshark. (If you cannot do this, load any large capture file).</li>
+        <li class="step-text">Look at the top menu bar. Click <b>Statistics</b> -> <b>Conversations</b>.</li>
+        <li class="step-text">At the top of the pop-up window, click the <b>TCP</b> tab. Find your massive download in the list. Look at the <b>Bytes</b> column to see exactly how much data was successfully transferred.</li>
+        <li class="step-text">Now click the <b>UDP</b> tab at the top of the window. Find your massive UDP transfer. Look at the <b>Bytes</b> column to see its total.</li>
+        <li class="step-text">For UDP, if your testing application embeds sequence numbers, you can check those packets to see massive gaps (which proves packet loss occurred).</li>
+        <li class="step-text">Close the window. Go to <b>Statistics</b> -> <b>I/O Graph</b>. Add one line for <code>tcp</code> and one line for <code>udp</code>. Change Y-Axis to "Bytes/tick" to visually compare which line is higher (faster).</li>
+      </ol>
+
+      <h3>Expected Observations & Results</h3>
+      <p><b>Interpretation:</b> TCP includes congestion control and reliability, meaning its throughput adapts and slows down if there is packet loss or high RTT. UDP can saturate the link (no congestion control), delivering higher raw throughput, but it drops packets recklessly and is highly unreliable on bad networks.</p>
+    </div>
+
+    <div class="w3-card-4 w3-margin-bottom w3-padding">
+      <h2 class="w3-text-teal">Experiment 9.11: TLS 1.2 vs TLS 1.3 Differences</h2>
+      
+      <h3>Aim</h3>
+      <p>Capture older security (TLS 1.2) and modern security (TLS 1.3) to identify how the modern version shortened the handshake to make the internet faster.</p>
+
+      <h3>Theory / Background</h3>
+      <div class="theory-box">
+        <p><b>TLS 1.2</b> is very chatty. It takes two full round-trips of messages back-and-forth across the internet before the computers agree on a password and start sending encrypted data. <br>
+        <b>TLS 1.3</b> is highly optimized. It takes only ONE round-trip because it guesses the math passwords immediately. Even better, if you visit a website you've been to recently, it uses a feature called PSK (Pre-Shared Key) to achieve "0-RTT"—meaning it doesn't even say hello, it just instantly sends encrypted data on the very first packet!</p>
+      </div>
+
+      <h3>Step-by-Step Procedure</h3>
+      <ol>
+        <li class="step-text">Start a Wireshark capture. Open a browser and navigate to an older website (that uses TLS 1.2) and a modern website (that uses TLS 1.3). Stop the capture.</li>
+        <li class="step-text">Click the Filter Bar at the top. Type exactly <code>tls</code> and press <b>Enter</b>.</li>
+        <li class="step-text"><span class="highlight">Observe TLS 1.2:</span> Look at the Info column for TLS 1.2 packets. Notice the incredibly long, multi-step conversation: <code>ClientHello</code> → <code>ServerHello</code> → <code>Certificate</code> → <code>ServerKeyExchange</code> → <code>ClientKeyExchange</code> → <code>ChangeCipherSpec</code>.</li>
+        <li class="step-text"><span class="highlight">Observe TLS 1.3:</span> Look at the Info column for TLS 1.3 packets. Notice how short it is! It skips all that and jumps straight to using <code>encrypted_extensions</code> (hiding the handshake from hackers).</li>
+        <li class="step-text"><span class="highlight">Observe Resumption (Memory):</span> Click a TLS 1.2 Client Hello packet, expand the middle window details, and look for <code>session_id</code> or <code>session_ticket</code>. Now click a TLS 1.3 Client Hello packet, expand the details, and look for the <code>pre_shared_key</code> extension, which is what makes 0-RTT possible.</li>
+      </ol>
+
+      <h3>Expected Observations & Results</h3>
+      <p><b>Interpretation:</b> TLS 1.3 reduces RTTs (delay) and improves privacy by encrypting more of the handshake earlier. Session resumption in TLS 1.3 is much more robust using PSK, which allows for instant data transfer subject to replay risks.</p>
+    </div>
+
+    <div class="w3-card-4 w3-margin-bottom w3-padding">
+      <h2 class="w3-text-teal">Experiment 9.12: Visualizing Protocol Dependencies</h2>
+      
+      <h3>Aim</h3>
+      <p>Use the Flow Graph to prove that a computer MUST follow a strict, step-by-step checklist of protocols (ARP → DNS → TCP) in chronological order before it can load a webpage.</p>
+
+      <h3>Theory / Background</h3>
+      <div class="theory-box">
+        <p>You cannot just open a browser and instantly send "HTTP" data. Networking is a strict sequence of events, like mailing a letter.<br>
+        1. <b>ARP:</b> First, find the local post office's physical MAC address.<br>
+        2. <b>DNS:</b> Second, look up the website's IP address in the phonebook.<br>
+        3. <b>TCP:</b> Third, establish a reliable delivery route to that IP.<br>
+        4. <b>TLS:</b> Fourth, put the letter in an encrypted safe.<br>
+        5. <b>HTTP:</b> Finally, send the actual webpage data.<br>
+        If step 1 fails, step 2 cannot happen. We call this "Protocol Dependency".</p>
+      </div>
+
+      <h3>Step-by-Step Procedure</h3>
+      <ol>
+        <li class="step-text">Clear your computer's ARP cache (Command prompt: <code>arp -d *</code>) and DNS cache (<code>ipconfig /flushdns</code>).</li>
+        <li class="step-text">Start a Wireshark capture. Open a browser and go to a website. Stop the capture.</li>
+        <li class="step-text">Look at the top menu bar. Click <b>Statistics</b> -> <b>Flow Graph</b>.</li>
+        <li class="step-text">At the bottom of the pop-up window, leave the Flow type set to <b>All</b>.</li>
+        <li class="step-text">Read the graph strictly from top to bottom. You will physically see the timeline: First, an ARP request. Then, a DNS query. Then, a TCP SYN. Finally, Application Data.</li>
+      </ol>
+
+      <h3>Expected Observations & Results</h3>
+      <p><b>Interpretation:</b> Protocol dependencies are visible as a strict temporal order: ARP → DNS → TCP/TLS → Application Data. You can use this graph to troubleshoot: if ARP fails, no further layers will succeed. If DNS fails, hosts could technically still communicate if you typed the raw IP address into the browser, but name resolution will fail.</p>
+    </div>
+
+    <div class="w3-panel w3-light-grey w3-leftbar w3-border-blue w3-padding">
+      <h4 class="w3-text-blue"><b>🎒 Quick Wireshark Filter Cheat-Sheet</b></h4>
+      <p>Keep these handy for your lab exam. Type these exactly as written into the top Filter Bar and press Enter:</p>
+      <ul style="font-family: monospace; font-size: 1.1em;">
+        <li><b>SYN (Start connecting):</b> <code>tcp.flags.syn == 1 && tcp.flags.ack == 0</code></li>
+        <li><b>SYN/ACK (Server replies):</b> <code>tcp.flags.syn == 1 && tcp.flags.ack == 1</code></li>
+        <li><b>ACK (Acknowledge):</b> <code>tcp.flags.ack == 1 && tcp.flags.syn == 0</code></li>
+        <li><b>FIN (Polite goodbye):</b> <code>tcp.flags.fin == 1</code></li>
+        <li><b>RST (Crash/Reset):</b> <code>tcp.flags.reset == 1</code></li>
+        <li><b>Lost Packets (Retransmissions):</b> <code>tcp.analysis.retransmission</code></li>
+        <li><b>Fast Retransmit:</b> <code>tcp.analysis.fast_retransmission</code></li>
+        <li><b>Duplicate ACKs (Warning signs):</b> <code>tcp.analysis.duplicate_ack</code></li>
+        <li><b>Find a specific conversation:</b> <code>tcp.stream == N</code> (Replace N with a number like 0 or 1)</li>
+        <li><b>Find specific IP traffic:</b> <code>ip.addr == 192.168.1.5 && tcp.port == 443</code></li>
+        <li><b>Filter by broad protocol:</b> Just type <code>tls</code>, <code>dns</code>, <code>icmp</code>, <code>arp</code>, <code>udp</code>, <code>http</code>, or <code>http2</code></li>
+      </ul>
+    </div>
+
+    <div class="w3-panel w3-sand w3-leftbar w3-border-orange w3-padding">
+      <h4 class="w3-text-orange"><b>📝 How to Write your Lab Report</b></h4>
+      <p>For each of the 12 exercises above, structure your final college report like this:</p>
+      <ul>
+        <li><b>Aim:</b> One sentence defining what you are trying to do.</li>
+        <li><b>Tools:</b> E.g., "Wireshark v4.0", "Command Prompt", "Browser".</li>
+        <li><b>Procedure:</b> A short bulleted list of where you clicked and what you captured (keep it concise).</li>
+        <li><b>Commands/Filters used:</b> Copy and paste the exact Wireshark filters you typed into the bar.</li>
+        <li><b>Screenshots/Flowgraphs:</b> Take a screenshot of the top Packet List, the expanded TCP layer in the middle window, or the Flow/IO Graphs.</li>
+        <li><b>Observations:</b> Write down exactly what you saw (e.g., "I saw the SYN, SYN-ACK, ACK sequence", or "I saw 5 retransmissions").</li>
+        <li><b>Conclusion:</b> One sentence explaining what it means (e.g., "This proves the connection was successfully established", or "This proves packet loss occurred").</li>
+      </ul>
+    </div>
+
+  </div>
+
+  <footer id="myFooter">
+    <div class="w3-container w3-theme-l2 w3-padding-32">
+      <h4>Student: xyz | Reg No: 24BYB</h4>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+// Get the Sidebar and Overlay
+var mySidebar = document.getElementById("mySidebar");
+var myOverlay = document.getElementById("myOverlay");
+
+function w3_open() {
+  mySidebar.style.display = "block";
+  myOverlay.style.display = "block";
+}
+
+function w3_close() {
+  mySidebar.style.display = "none";
+  myOverlay.style.display = "none";
+}
+</script>
+
+</body>
+</html>

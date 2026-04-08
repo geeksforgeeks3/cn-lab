@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Exp 5: ARQ Protocols</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto">
+<style>
+body,h1,h2,h3,h4,h5,h6 {font-family: "Roboto", sans-serif}
+.w3-sidebar { z-index: 3; width: 250px; top: 0; bottom: 0; height: inherit; }
+code { background-color: #f4f4f4; padding: 2px 5px; border-radius: 4px; font-family: Consolas, monospace; color: #d63384; font-size: 1.05em;}
+pre { background-color: #272822; color: #f8f8f2; padding: 15px; overflow-x: auto; border-radius: 5px; }
+/* Critical Fix: Ensures C code inside dark blocks doesn't have pink/grey highlights */
+pre code { background-color: transparent !important; color: inherit !important; padding: 0; font-size: inherit; }
+.filter-box { background-color: #e7f3fe; border-left: 6px solid #2196F3; padding: 15px; margin-bottom: 15px; font-size: 15px;}
+.theory-box { background-color: #f9f9f9; border-left: 6px solid #4CAF50; padding: 15px; margin-bottom: 15px;}
+.beginner-box { background-color: #fff8e1; border-left: 6px solid #ffc107; padding: 15px; margin-bottom: 20px;}
+.step-text { font-size: 16px; line-height: 1.6; margin-bottom: 10px; }
+.highlight { font-weight: bold; color: #d32f2f; }
+</style>
+</head>
+<body>
+
+<header class="w3-bar w3-teal w3-hide-large w3-large">
+  <button class="w3-bar-item w3-button w3-teal w3-hover-white" onclick="w3_open()">&#9776;</button>
+  <span class="w3-bar-item">CN Lab Exam Prep</span>
+</header>
+
+<nav class="w3-sidebar w3-bar-block w3-collapse w3-large w3-theme-l5 w3-animate-left" id="mySidebar">
+  <a href="javascript:void(0)" onclick="w3_close()" class="w3-right w3-xlarge w3-padding-large w3-hover-black w3-hide-large" title="Close Menu">
+    <i class="fa fa-remove"></i>
+  </a>
+  <h4 class="w3-bar-item"><b>CN Lab Exam Prep</b></h4>
+  <a class="w3-bar-item w3-button w3-hover-black" href="index.html">Home</a>
+  <a class="w3-bar-item w3-button w3-hover-black" href="experiment_2_and_3.html">Exp 2 & 3: Error Detection & Hamming</a>
+  <a class="w3-bar-item w3-button w3-hover-black" href="experiment_4.html">Exp 4: TCP Client-Server</a>
+  <a class="w3-bar-item w3-button w3-hover-black w3-teal" href="experiment_5.html">Exp 5: ARQ Protocols</a>
+  <a class="w3-bar-item w3-button w3-hover-black" href="experiment_6.html">Exp 6: IPv4 & Subnetting</a>
+  <a class="w3-bar-item w3-button w3-hover-black" href="experiment_7.html">Exp 7: Routing Algorithms</a>
+  <a class="w3-bar-item w3-button w3-hover-black" href="experiment_9.html">Exp 9: Packet Tracer Labs</a>
+  <a class="w3-bar-item w3-button w3-hover-black" href="wireshark.html">Wireshark Analysis</a>
+</nav>
+
+<div class="w3-overlay w3-hide-large" onclick="w3_close()" style="cursor:pointer" title="close side menu" id="myOverlay"></div>
+
+<div class="w3-main" style="margin-left:250px">
+
+  <div class="w3-container w3-padding-32">
+    <h1 class="w3-text-teal">Experiment 5: Sliding Window ARQ Protocols</h1>
+    <p>This experiment demonstrates the implementation of flow control and error control mechanisms (Automatic Repeat Request) using UDP socket programming in C.</p>
+
+    <div class="beginner-box w3-card-2">
+      <h3 class="w3-text-orange"><b>🚦 Absolute Basics: Compiling and Permissions</b></h3>
+      <p>For all protocols in this lab, the programs must be compiled and granted execution permissions in the Linux terminal:</p>
+      <ol>
+        <li><b>Create/Edit:</b> <code>nano filename.c</code> (Paste code, then Ctrl+O, Enter, Ctrl+X).</li>
+        <li><b>Compile:</b> <code>gcc filename.c -o filename</code>.</li>
+        <li><b>Permissions:</b> <code>chmod +x filename</code> (This makes the file runnable).</li>
+        <li><b>Execute:</b> <code>./filename</code>.</li>
+      </ol>
+      <p><i>Note: Two terminal windows are required (Server and Client).</i></p>
+    </div>
+
+    <div class="w3-card-4 w3-margin-bottom w3-padding">
+      <h2 class="w3-text-teal">5.1 Stop-and-Wait Protocol</h2>
+      
+      <h3>Aim</h3>
+      <p>To simulate the Stop-and-Wait flow control mechanism where the sender waits for an acknowledgment after sending each packet before sending the next one.</p>
+
+      <h3>Algorithm</h3>
+      <div class="w3-row">
+        <div class="w3-half w3-container">
+          <h4>Sender (Client)</h4>
+          <ol>
+            <li>Initialize UDP socket.</li>
+            <li>Set <code>SO_RCVTIMEO</code> for a 2-second timeout.</li>
+            <li>Construct Frame <i>i</i>.</li>
+            <li>Transmit Frame <i>i</i> using <code>sendto()</code>.</li>
+            <li>Block on <code>recvfrom()</code> waiting for ACK.</li>
+            <li>If ACK received, increment <i>i</i> and repeat.</li>
+            <li>If timeout occurs, retransmit Frame <i>i</i>.</li>
+          </ol>
+        </div>
+        <div class="w3-half w3-container">
+          <h4>Receiver (Server)</h4>
+          <ol>
+            <li>Initialize and bind UDP socket to port 2000.</li>
+            <li>Wait for Frame using <code>recvfrom()</code>.</li>
+            <li>Upon arrival, display Frame content.</li>
+            <li>Construct "ACK" message.</li>
+            <li>Transmit ACK back using <code>sendto()</code>.</li>
+          </ol>
+        </div>
+      </div>
+
+      <h3>Theory / Background</h3>
+      <div class="theory-box">
+        <p>Stop-and-Wait ARQ is the simplest flow control mechanism. The sender maintains a single-packet window and requires an explicit acknowledgment (ACK) before proceeding. Reliability is managed through a timeout; if an ACK does not arrive within a specific window, the sender assumes the packet was lost and retransmits.</p>
+      </div>
+
+      <h3>Step-by-Step Procedure</h3>
+      <ol>
+        <li class="step-text">The server source code was created in <code>sw_server.c</code> and compiled via <code>gcc</code>.</li>
+        <li class="step-text">Executable permissions were assigned to the server using <code>chmod +x sw_server</code>.</li>
+        <li class="step-text">The client source code was created in <code>sw_client.c</code>, compiled, and granted permissions via <code>chmod +x sw_client</code>.</li>
+        <li class="step-text">The server was executed first to listen for frames.</li>
+        <li class="step-text">The client was executed, and the exchange of 5 frames with individual ACKs was observed.</li>
+      </ol>
+
+      <h3>C Source Code (Server)</h3>
+      <pre><code>#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+#include &lt;sys/socket.h&gt;
+#include &lt;arpa/inet.h&gt;
+#include &lt;unistd.h&gt;
+
+int main(void) {
+    int socket_desc;
+    struct sockaddr_in server_addr, client_addr;
+    char server_message[2000], client_message[2000];
+    int client_struct_length = sizeof(client_addr);
+
+    memset(server_message, '\0', sizeof(server_message));
+    memset(client_message, '\0', sizeof(client_message));
+
+    socket_desc = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
+    server_addr.sin_family = AF_INET;
+    server_addr.sin_port = htons(2000);
+    server_addr.sin_addr.s_addr = inet_addr("127.0.0.1");
+
+    bind(socket_desc, (struct sockaddr*)&server_addr, sizeof(server_addr));
+    printf("\n--- xyz_24BYB: Server Listening for Stop-and-Wait ---\n");
+
+    while (1) {
+        if (recvfrom(socket_desc, client_message, sizeof(client_message), 0, (struct sockaddr*)&client_addr, &client_struct_length) &lt; 0) {
+            return -1;
+        }
+        
+        printf("Received Packet: %s\n", client_message);
+        printf("Sending ACK for: %s\n", client_message);
+        
+        strcpy(server_message, "ACK");
+        sendto(socket_desc, server_message, strlen(server_message), 0, (struct sockaddr*)&client_addr, client_struct_length);
+    }
+    close(socket_desc);
+    return 0;
+}</code></pre>
+
+      <h3>C Source Code (Client)</h3>
+      <pre><code>#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+#include &lt;sys/socket.h&gt;
+#include &lt;arpa/inet.h&gt;
+#include &lt;unistd.h&gt;
+
+int main(void) {
+    int socket_desc;
+    struct sockaddr_in server_addr;
+    char server_message[2000], client_message[2000];
+    int server_struct_length = sizeof(server_addr);
+
+    socket_desc = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
+    server_addr.sin_family = AF_INET;
+    server_addr.sin_port = htons(2000);
+    server_addr.sin_addr.s_addr = inet_addr("127.0.0.1");
+
+    struct timeval tv;
+    tv.tv_sec = 2;
+    tv.tv_usec = 0;
+    setsockopt(socket_desc, SOL_SOCKET, SO_RCVTIMEO, (const char*)&tv, sizeof tv);
+
+    printf("\n--- xyz_24BYB: Client Starting Stop-and-Wait ---\n");
+
+    for(int i = 1; i &lt;= 5; i++) {
+        sprintf(client_message, "Frame %d", i);
+        while(1) {
+            printf("Sending: %s\n", client_message);
+            sendto(socket_desc, client_message, strlen(client_message), 0, (struct sockaddr*)&server_addr, server_struct_length);
+            
+            printf("Waiting for ACK...\n");
+            
+            if(recvfrom(socket_desc, server_message, sizeof(server_message), 0, (struct sockaddr*)&server_addr, &server_struct_length) &lt; 0){
+                printf("Timeout! ACK not received. Retransmitting...\n");
+            } else {
+                printf("Server: %s received for Frame %d\n\n", server_message, i);
+                break;
+            }
+        }
+    }
+    close(socket_desc);
+    return 0;
+}</code></pre>
+      
+      <h3>Expected Observations / Results</h3>
+      <p><b>Observation:</b> The client transmitted individual frames and paused for acknowledgment. Upon reception of the "ACK" string from the server, the client proceeded to the next sequence number.</p>
+      <p><b>Result:</b> The Stop-and-Wait ARQ protocol was successfully implemented and verified for reliability.</p>
+    </div>
+
+    <div class="w3-card-4 w3-margin-bottom w3-padding">
+      <h2 class="w3-text-teal">5.2 Go-Back-N Protocol</h2>
+      
+      <h3>Aim</h3>
+      <p>To implement a sliding window protocol where the sender transmits multiple frames within a window, and retransmits the entire window upon detecting a lost frame.</p>
+
+      <h3>Algorithm</h3>
+      <ol>
+          <li><b>Start.</b></li>
+          <li>Set window size <i>W</i> and total packets <i>T</i>.</li>
+          <li><b>Sender:</b> Transmit all frames from <i>base</i> to <i>base + W</i>.</li>
+          <li><b>Receiver:</b> Check sequence number. If <code>seq == expected</code>, accept and send ACK. If out of order, discard.</li>
+          <li><b>Sender (ACK Arrival):</b> Update <code>base = ACK + 1</code> and slide the window.</li>
+          <li><b>Sender (Timeout):</b> Reset <code>next_seq_num = base</code> and retransmit the entire window.</li>
+          <li><b>Stop</b> when all packets are ACKed.</li>
+      </ol>
+
+      <h3>Theory / Background</h3>
+      <div class="theory-box">
+        <p>Go-Back-N improves throughput by allowing multiple unacknowledged packets to be in transit. However, it is an "In-Order" delivery system. If one packet is lost, the receiver rejects all subsequent packets even if they arrive correctly. The sender must "go back" to the lost packet and resend everything from that point forward.</p>
+      </div>
+
+      <h3>Step-by-Step Procedure</h3>
+      <ol>
+        <li class="step-text">The receiver (server) was configured to simulate loss by discarding Frame 2 during its first arrival.</li>
+        <li class="step-text">The sender (client) was initialized with a window size of 3 and compiled with <code>chmod +x</code>.</li>
+        <li class="step-text">The sender transmitted frames 0, 1, and 2.</li>
+        <li class="step-text">The resulting discard of Frame 2 caused a timeout, triggering a retransmission of the entire current window starting from Frame 2.</li>
+      </ol>
+
+      <h3>C Source Code (Server)</h3>
+      <pre><code>#include &lt;stdio.h&gt;
+#include &lt;sys/socket.h&gt;
+#include &lt;netinet/in.h&gt;
+#include &lt;string.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;arpa/inet.h&gt;
+
+int main() {
+    int udpSocket, nBytes;
+    char buffer[1024];
+    struct sockaddr_in serverAddr, clientAddr;
+    socklen_t addr_size;
+    int expected_seq = 0;
+    int dropped_frame_2 = 0;
+
+    udpSocket = socket(PF_INET, SOCK_DGRAM, 0);
+    serverAddr.sin_family = AF_INET;
+    serverAddr.sin_port = htons(7000);
+    serverAddr.sin_addr.s_addr = inet_addr("127.0.0.1");
+
+    bind(udpSocket, (struct sockaddr *) &serverAddr, sizeof(serverAddr));
+    addr_size = sizeof(clientAddr);
+    printf("\n--- xyz_24BYB: Go-Back-N Receiver ---\n");
+
+    while(1){
+        nBytes = recvfrom(udpSocket, buffer, 1024, 0, (struct sockaddr *)&clientAddr, &addr_size);
+        buffer[nBytes] = '\0';
+        int seq_num = atoi(buffer);
+
+        if (seq_num == 2 && dropped_frame_2 == 0) {
+            printf("Received Frame: %d. (SIMULATING LOSS - No ACK Sent)\n", seq_num);
+            dropped_frame_2 = 1;
+            continue;
+        }
+
+        printf("Received Frame: %d. Expected: %d. ", seq_num, expected_seq);
+        
+        if(seq_num == expected_seq){
+            printf("Accepted.\n");
+            char ack[20];
+            sprintf(ack, "%d", expected_seq);
+            sendto(udpSocket, ack, strlen(ack), 0, (struct sockaddr *)&clientAddr, addr_size);
+            expected_seq++;
+        } else {
+            printf("Discarded (Out of Order).\n");
+        }
+    }
+    return 0;
+}</code></pre>
+
+      <h3>C Source Code (Client)</h3>
+      <pre><code>#include &lt;stdio.h&gt;
+#include &lt;sys/socket.h&gt;
+#include &lt;netinet/in.h&gt;
+#include &lt;string.h&gt;
+#include &lt;sys/time.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;arpa/inet.h&gt;
+
+int main(){
+    int clientSocket, window_size = 3, base = 0, next_seq_num = 0, total_packets = 10;
+    struct sockaddr_in serverAddr;
+    socklen_t addr_size = sizeof(serverAddr);
+    struct timeval tv;
+
+    clientSocket = socket(PF_INET, SOCK_DGRAM, 0);
+    serverAddr.sin_family = AF_INET;
+    serverAddr.sin_port = htons(7000);
+    serverAddr.sin_addr.s_addr = inet_addr("127.0.0.1");
+
+    tv.tv_sec = 1;
+    tv.tv_usec = 0;
+    setsockopt(clientSocket, SOL_SOCKET, SO_RCVTIMEO, (const char*)&tv, sizeof tv);
+
+    printf("\n--- xyz_24BYB: Go-Back-N Sender (Window Size: %d) ---\n", window_size);
+
+    while(base &lt; total_packets){
+        while(next_seq_num &lt; base + window_size && next_seq_num &lt; total_packets){
+            char buf[20];
+            sprintf(buf, "%d", next_seq_num);
+            printf("Sending Frame: %d\n", next_seq_num);
+            sendto(clientSocket, buf, strlen(buf), 0, (struct sockaddr *)&serverAddr, addr_size);
+            next_seq_num++;
+        }
+
+        char ack_buf[20];
+        int n = recvfrom(clientSocket, ack_buf, 20, 0, NULL, NULL);
+
+        if(n &lt; 0) {
+            printf("\n!! Timeout! Resending Window starting from %d !!\n", base);
+            next_seq_num = base; 
+        } else {
+            ack_buf[n] = '\0';
+            int ack = atoi(ack_buf);
+            printf("Received ACK for Frame: %d\n", ack);
+            if (ack &gt;= base) {
+                base = ack + 1;
+            }
+        }
+    }
+    return 0;
+}</code></pre>
+
+      <h3>Expected Observations / Results</h3>
+      <p><b>Observation:</b> The client successfully recovered from simulated loss by resetting the transmission counter to the last unacknowledged frame, demonstrating the window-based recovery mechanism of Go-Back-N.</p>
+      <p><b>Result:</b> The Go-Back-N protocol was implemented successfully.</p>
+    </div>
+
+    <div class="w3-card-4 w3-margin-bottom w3-padding">
+      <h2 class="w3-text-teal">5.3 Selective Repeat Protocol</h2>
+      
+      <h3>Aim</h3>
+      <p>To implement an efficient sliding window protocol where only specific unacknowledged or lost frames are retransmitted.</p>
+
+      <h3>Algorithm</h3>
+      <ol>
+          <li><b>Start.</b></li>
+          <li>Sender maintains a boolean array <code>acked[]</code> to track individual packet success.</li>
+          <li><b>Sender:</b> Iterate through the window. For each <code>i</code>, if <code>acked[i]</code> is false, transmit Frame <i>i</i>.</li>
+          <li><b>Receiver:</b> Accept any frame within the window and transmit a specific ACK for that sequence number.</li>
+          <li><b>Sender (ACK Arrival):</b> Mark <code>acked[seq] = true</code>.</li>
+          <li><b>Sender (Timeout):</b> Loop back to transmit phase; only <code>!acked</code> frames are pushed to the network.</li>
+          <li><b>Stop</b> when all array elements are true.</li>
+      </ol>
+
+      <h3>Theory / Background</h3>
+      <div class="theory-box">
+        <p>Selective Repeat is more complex but more efficient than Go-Back-N. The receiver buffers out-of-order packets and sends individual ACKs for each. The sender only retransmits the packets that specifically timed out, saving bandwidth on high-loss networks.</p>
+      </div>
+
+      <h3>Step-by-Step Procedure</h3>
+      <ol>
+        <li class="step-text">The server and client were compiled and granted permissions via <code>chmod +x</code>.</li>
+        <li class="step-text">The server was programmed to drop the acknowledgment for Frame 1 once.</li>
+        <li class="step-text">The sender transmitted frames 0 through 4.</li>
+        <li class="step-text">The receiver accepted 2, 3, and 4 while the sender timed out for 1.</li>
+        <li class="step-text">The sender selectively retransmitted <i>only</i> Frame 1, achieving protocol success.</li>
+      </ol>
+
+      <h3>C Source Code (Server)</h3>
+      <pre><code>#include &lt;stdio.h&gt;
+#include &lt;sys/socket.h&gt;
+#include &lt;netinet/in.h&gt;
+#include &lt;string.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;arpa/inet.h&gt;
+
+int main() {
+    int udpSocket, nBytes;
+    char buffer[1024];
+    struct sockaddr_in serverAddr, clientAddr;
+    socklen_t addr_size = sizeof(clientAddr);
+    int ack_dropped = 0;
+
+    udpSocket = socket(PF_INET, SOCK_DGRAM, 0);
+    serverAddr.sin_family = AF_INET;
+    serverAddr.sin_port = htons(8000);
+    serverAddr.sin_addr.s_addr = inet_addr("127.0.0.1");
+    bind(udpSocket, (struct sockaddr *) &serverAddr, sizeof(serverAddr));
+
+    printf("\n--- xyz_24BYB: Selective Repeat Receiver ---\n");
+
+    while(1){
+        nBytes = recvfrom(udpSocket, buffer, 1024, 0, (struct sockaddr *)&clientAddr, &addr_size);
+        buffer[nBytes] = '\0';
+        int seq_num = atoi(buffer);
+        printf("Received Frame: %d. ", seq_num);
+
+        if(seq_num == 1 && ack_dropped == 0) {
+            printf("(SIMULATING ERROR: Dropping ACK)\n");
+            ack_dropped = 1;
+            continue;
+        }
+
+        printf("Sending ACK: %d\n", seq_num);
+        char ack[10];
+        sprintf(ack, "%d", seq_num);
+        sendto(udpSocket, ack, strlen(ack), 0, (struct sockaddr *)&clientAddr, addr_size);
+    }
+    return 0;
+}</code></pre>
+
+      <h3>C Source Code (Client)</h3>
+      <pre><code>#include &lt;stdio.h&gt;
+#include &lt;sys/socket.h&gt;
+#include &lt;netinet/in.h&gt;
+#include &lt;string.h&gt;
+#include &lt;sys/time.h&gt;
+#include &lt;stdbool.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;arpa/inet.h&gt;
+
+#define TOTAL 5
+
+int main(){
+    int clientSocket;
+    struct sockaddr_in serverAddr;
+    socklen_t addr_size = sizeof(serverAddr);
+    struct timeval tv;
+    
+    bool acked[TOTAL] = {false};
+
+    clientSocket = socket(PF_INET, SOCK_DGRAM, 0);
+    serverAddr.sin_family = AF_INET;
+    serverAddr.sin_port = htons(8000);
+    serverAddr.sin_addr.s_addr = inet_addr("127.0.0.1");
+
+    tv.tv_sec = 1;
+    tv.tv_usec = 0;
+    setsockopt(clientSocket, SOL_SOCKET, SO_RCVTIMEO, (const char*)&tv, sizeof tv);
+
+    printf("\n--- xyz_24BYB: Selective Repeat Sender ---\n");
+
+    while(1) {
+        bool all_acked = true;
+        for(int i=0; i&lt;TOTAL; i++) {
+            if(!acked[i]) {
+                all_acked = false;
+                char buf[10];
+                sprintf(buf, "%d", i);
+                printf("Sending Frame: %d\n", i);
+                sendto(clientSocket, buf, strlen(buf), 0, (struct sockaddr *)&serverAddr, addr_size);
+            }
+        }
+        
+        if(all_acked) break;
+
+        printf("Waiting for ACKs...\n");
+        while(1) {
+            char ack_buf[10];
+            int n = recvfrom(clientSocket, ack_buf, 10, 0, NULL, NULL);
+            if(n &lt; 0) break;
+
+            ack_buf[n] = '\0';
+            int ack = atoi(ack_buf);
+            printf("Received ACK for: %d\n", ack);
+            if(ack &gt;= 0 && ack &lt; TOTAL) acked[ack] = true;
+        }
+        printf("Timeout! Retransmitting only un-acked frames...\n\n");
+    }
+    printf("\nSuccess! All frames sent and acknowledged.\n");
+    return 0;
+}</code></pre>
+
+      <h3>Expected Observations / Results</h3>
+      <p><b>Observation:</b> The sender accurately identified that only Frame 1 required retransmission despite frames 2, 3, and 4 having reached the destination, proving the efficiency of Selective Repeat.</p>
+      <p><b>Result:</b> Selective Repeat protocol was implemented successfully.</p>
+    </div>
+
+  </div>
+
+  <footer id="myFooter">
+    <div class="w3-container w3-theme-l2 w3-padding-32">
+      <h4>Student: xyz | Reg No: 24BYB</h4>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+// Get the Sidebar and Overlay
+var mySidebar = document.getElementById("mySidebar");
+var myOverlay = document.getElementById("myOverlay");
+
+function w3_open() {
+  mySidebar.style.display = "block";
+  myOverlay.style.display = "block";
+}
+
+function w3_close() {
+  mySidebar.style.display = "none";
+  myOverlay.style.display = "none";
+}
+</script>
+
+</body>
+</html>

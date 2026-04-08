@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Packet Tracer Protocol Analysis Labs</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto">
+<style>
+body,h1,h2,h3,h4,h5,h6 {font-family: "Roboto", sans-serif}
+.w3-sidebar { z-index: 3; width: 250px; top: 0; bottom: 0; height: inherit; }
+code { background-color: #f4f4f4; padding: 2px 5px; border-radius: 4px; font-family: Consolas, monospace; color: #d63384; font-size: 1.05em;}
+pre { background-color: #272822; color: #f8f8f2; padding: 15px; overflow-x: auto; border-radius: 5px; }
+pre code { background-color: transparent !important; color: inherit !important; padding: 0; font-size: inherit; }
+.filter-box { background-color: #e7f3fe; border-left: 6px solid #2196F3; padding: 15px; margin-bottom: 15px; font-size: 15px;}
+.theory-box { background-color: #f9f9f9; border-left: 6px solid #4CAF50; padding: 15px; margin-bottom: 15px;}
+.beginner-box { background-color: #fff8e1; border-left: 6px solid #ffc107; padding: 15px; margin-bottom: 20px;}
+.step-text { font-size: 16px; line-height: 1.6; margin-bottom: 10px; }
+.highlight { font-weight: bold; color: #d32f2f; }
+</style>
+</head>
+<body>
+
+<header class="w3-bar w3-teal w3-hide-large w3-large">
+  <button class="w3-bar-item w3-button w3-teal w3-hover-white" onclick="w3_open()">&#9776;</button>
+  <span class="w3-bar-item">CN Lab Exam Prep</span>
+</header>
+
+<nav class="w3-sidebar w3-bar-block w3-collapse w3-large w3-theme-l5 w3-animate-left" id="mySidebar">
+  <a href="javascript:void(0)" onclick="w3_close()" class="w3-right w3-xlarge w3-padding-large w3-hover-black w3-hide-large" title="Close Menu">
+    <i class="fa fa-remove"></i>
+  </a>
+  <h4 class="w3-bar-item"><b>CN Lab Exam Prep</b></h4>
+  <a class="w3-bar-item w3-button w3-hover-black" href="index.html">Home</a>
+  <a class="w3-bar-item w3-button w3-hover-black" href="experiment_2_and_3.html">Exp 2 & 3: Error Detection & Hamming</a>
+  <a class="w3-bar-item w3-button w3-hover-black" href="experiment_4.html">Exp 4: TCP Client-Server</a>
+  <a class="w3-bar-item w3-button w3-hover-black" href="experiment_5.html">Exp 5: ARQ Protocols</a>
+  <a class="w3-bar-item w3-button w3-hover-black" href="experiment_6.html">Exp 6: IPv4 & Subnetting</a>
+  <a class="w3-bar-item w3-button w3-hover-black" href="experiment_7.html">Exp 7: Routing Algorithms</a>
+  <a class="w3-bar-item w3-button w3-hover-black w3-teal" href="experiment_9.html">Exp 9: Packet Tracer Labs</a>
+  <a class="w3-bar-item w3-button w3-hover-black" href="wireshark.html">Wireshark Analysis</a>
+</nav>
+
+<div class="w3-overlay w3-hide-large" onclick="w3_close()" style="cursor:pointer" title="close side menu" id="myOverlay"></div>
+
+<div class="w3-main" style="margin-left:250px">
+
+  <div class="w3-container w3-padding-32">
+    <h1 class="w3-text-teal">Cisco Packet Tracer Labs (Ultimate Beginner Guide)</h1>
+    <p>This page assumes you have literally just downloaded Cisco Packet Tracer and have no idea what any of the buttons do. Follow every single step exactly as written, and you cannot fail.</p>
+
+    <div class="beginner-box w3-card-2">
+      <h3 class="w3-text-orange"><b>🚦 Absolute Basics: How to click around Packet Tracer</b></h3>
+      <p>Before you do anything, look at the very bottom-left corner of the Packet Tracer window. This is your toolbox.</p>
+      <ul>
+        <li><b>How to add a PC:</b> Look at the bottom-left. Click the icon that looks like a monitor/laptop (End Devices). In the list right next to it, click the first icon (PC), then move your mouse up to the big white blank screen and click once to drop the PC there.</li>
+        <li><b>How to add a Switch:</b> Look at the bottom-left. Click the icon that looks like a circular router (Network Devices). Right below that, click the icon that looks like a square box (Switches). Choose the one labelled <b>2960</b> and drop it on the white screen.</li>
+        <li><b>How to add a Cable:</b> Look at the bottom-left. Click the orange <b>Lightning Bolt</b> icon (Connections). 
+            <ul>
+                <li>Click the <b>Solid Black Line</b> (Copper Straight-Through). Use this to connect a PC to a Switch, or a Switch to a Router.</li>
+                <li>Click the <b>Dashed Black Line</b> (Copper Cross-Over). Use this to connect a Router directly to another Router.</li>
+            </ul>
+        </li>
+      </ul>
+    </div>
+
+    <div class="w3-card-4 w3-margin-bottom w3-padding">
+      <h2 class="w3-text-teal">Experiment 9.1: LAN Topologies Performance Analysis</h2>
+      
+      <h3>Aim</h3>
+      <p>To analyze the performance of different LAN topologies like Bus, Star, Ring, and Mesh using Packet Tracer.</p>
+
+      <h3>Algorithm</h3>
+      <ol>
+        <li><b>Start.</b></li>
+        <li>Deploy end devices (PCs) and networking devices (Switches) into the workspace.</li>
+        <li>Establish physical links using Copper Straight-Through or Crossover cables to form the required topology.</li>
+        <li>Assign static IPv4 addresses and subnet masks to all end devices.</li>
+        <li>Execute the <code>ping</code> command between nodes to verify Layer 3 connectivity.</li>
+        <li>Analyze data flow and latency within the simulation environment.</li>
+        <li><b>Stop.</b></li>
+      </ol>
+
+      <h3>Theory / Background</h3>
+      <div class="theory-box">
+        <p>A "Topology" is just a fancy word for the physical shape of how computers are cabled together.</p>
+        <ul>
+            <li><b>Star Topology:</b> Every PC plugs directly into one central Switch (like spokes on a bicycle wheel). This is the best one. If one PC's cable breaks, everyone else stays online.</li>
+            <li><b>Ring Topology:</b> PCs connect in a circle. Data passes like a game of telephone. If one cable breaks, the whole circle breaks.</li>
+            <li><b>Mesh Topology:</b> Every single PC has a cable connecting it to EVERY other PC. It's impossible to break, but it costs a fortune in cables.</li>
+            <li><b>Bus Topology:</b> All PCs plug into one single, long central cable.</li>
+        </ul>
+      </div>
+
+      <h3>Step-by-Step Procedure</h3>
+      <ol>
+        <li class="step-text">Look at the bottom-left corner. Click "End Devices" (the monitor icon). Drag 3 PCs onto the white workspace.</li>
+        <li class="step-text">Look at the bottom-left corner. Click "Network Devices" (the circle icon), then click "Switches" (the square icon). Drag the <b>2960</b> switch onto the middle of the workspace.</li>
+        <li class="step-text"><span class="highlight">Connect them (Star Topology):</span> Click the orange Lightning Bolt icon. Click the <b>Solid Black Line</b>. Click PC0, a menu pops up, click <b>FastEthernet0</b>. Now drag your mouse to the Switch, click the Switch, and click <b>FastEthernet0/1</b>. Repeat this for the other two PCs, connecting them to FastEthernet0/2 and FastEthernet0/3.</li>
+        <li class="step-text"><span class="highlight">Give them IP Addresses:</span> Computers need an address to talk. Click PC0. A window opens. Click the <b>Desktop</b> tab at the top. Click <b>IP Configuration</b>. In the "IPv4 Address" box, type exactly <code>192.168.1.1</code>. Click the box below it (Subnet Mask) and it will automatically fill with <code>255.255.255.0</code>. Close the window.</li>
+        <li class="step-text">Repeat step 4 for PC1. Click PC1 -> Desktop -> IP Configuration. Type <code>192.168.1.2</code>. Click Subnet Mask box. Close window.</li>
+        <li class="step-text"><span class="highlight">Test the connection (Ping):</span> Click PC0. Go to the <b>Desktop</b> tab. Click <b>Command Prompt</b> (it looks like a black screen). Type the following command and press Enter:</li>
+      </ol>
+
+      <div class="filter-box">
+        <b>Type this into the Command Prompt and press Enter:</b><br>
+        <code>ping 192.168.1.2</code>
+      </div>
+
+      <h3>Expected Observations & Results</h3>
+      <p><b>Observation:</b> We created different network structures to see how devices are connected. By sending data using the "ping" command, you will see it say "Reply from 192.168.1.2". This means communication is happening efficiently. If you click the "Simulation" stopwatch icon in the bottom right of the screen and click Play, you can actually watch a little envelope travel from PC0 to the switch, and then to PC1.</p>
+      <p><b>Result:</b> Different LAN topologies were successfully created and analyzed. The Star topology showed better reliability, while Mesh provided high redundancy.</p>
+    </div>
+
+    <div class="w3-card-4 w3-margin-bottom w3-padding">
+      <h2 class="w3-text-teal">Experiment 9.2: Construct a VLAN (Virtual LAN)</h2>
+      
+      <h3>Aim</h3>
+      <p>To configure VLANs and allow communication between devices in the same VLAN, but block communication between different VLANs.</p>
+
+      <h3>Algorithm</h3>
+      <ol>
+        <li><b>Start.</b></li>
+        <li>Connect multiple PCs to a central Switch.</li>
+        <li>Define logical VLAN IDs (e.g., 10 and 20) in the Switch configuration.</li>
+        <li>Assign specific Switch access ports to the respective VLANs.</li>
+        <li>Configure IP addresses on all PCs within the appropriate subnets.</li>
+        <li>Verify that ICMP ping traffic is isolated and only succeeds between devices within the same VLAN.</li>
+        <li><b>Stop.</b></li>
+      </ol>
+
+      <h3>Theory / Background</h3>
+      <div class="theory-box">
+        <p>Imagine your school has Teachers and Students plugged into the exact same physical Switch. For security, Students shouldn't be able to hack into the Teacher's computers. <br>
+        Instead of buying two physical switches, we use a <b>Virtual LAN (VLAN)</b>. We type a command into the Switch to slice it in half with an invisible wall. Even though everyone is plugged into the same box, the switch acts like two completely separate boxes. A student cannot ping a teacher.</p>
+      </div>
+
+      <h3>Step-by-Step Procedure</h3>
+      <ol>
+        <li class="step-text">Open a new Packet Tracer file (File -> New).</li>
+        <li class="step-text">Drag one <b>2960 Switch</b> to the middle of the screen. Drag <b>Four PCs</b> around it.</li>
+        <li class="step-text">Click the Lightning Bolt -> Solid Black Line. Connect PC0 to Switch Port <b>FastEthernet0/1</b>. Connect PC1 to Switch Port <b>FastEthernet0/2</b>. Connect PC2 to Switch Port <b>FastEthernet0/3</b>. Connect PC3 to Switch Port <b>FastEthernet0/4</b>.</li>
+        <li class="step-text"><span class="highlight">Set the IP Addresses exactly like this:</span>
+            <ul>
+                <li>Click PC0 -> Desktop -> IP Configuration. Type IP: <code>192.168.10.1</code>. Click Subnet Mask box. Close window.</li>
+                <li>Click PC1 -> Desktop -> IP Configuration. Type IP: <code>192.168.10.2</code>. Click Subnet Mask box. Close window.</li>
+                <li>Click PC2 -> Desktop -> IP Configuration. Type IP: <code>192.168.20.1</code>. Click Subnet Mask box. Close window.</li>
+                <li>Click PC3 -> Desktop -> IP Configuration. Type IP: <code>192.168.20.2</code>. Click Subnet Mask box. Close window.</li>
+            </ul>
+        </li>
+        <li class="step-text"><span class="highlight">Configure the Switch:</span> Click the Switch. Click the <b>CLI</b> tab at the top. Press the <b>Enter</b> key on your keyboard to wake it up. You will see <code>Switch></code>. Type the commands exactly as shown in the blue box below, pressing Enter after every single line.</li>
+      </ol>
+
+      <div class="filter-box">
+<pre style="margin: 0;"><code>enable 
+configure terminal 
+
+vlan 10 
+name STAFF 
+vlan 20 
+name STUDENTS 
+exit 
+
+interface fastethernet 0/1 
+switchport mode access 
+switchport access vlan 10 
+exit
+
+interface fastethernet 0/2 
+switchport mode access 
+switchport access vlan 10 
+exit
+
+interface fastethernet 0/3 
+switchport mode access 
+switchport access vlan 20 
+exit
+
+interface fastethernet 0/4 
+switchport mode access 
+switchport access vlan 20 
+exit</code></pre>
+      </div>
+
+      <ol start="6">
+        <li class="step-text"><span class="highlight">Test it:</span> Click PC0 -> Desktop -> Command Prompt. Type <code>ping 192.168.10.2</code>. It will work! Now type <code>ping 192.168.20.1</code>. It will say "Request timed out" because the invisible VLAN wall stopped it.</li>
+      </ol>
+
+      <h3>Expected Observations & Results</h3>
+      <p><b>Observation:</b> We divided a single physical network into multiple logical groups (VLANs). Then we checked that devices within the same VLAN can communicate, while devices in different VLANs cannot, which shows how VLANs isolate traffic.</p>
+      <p><b>Result:</b> VLANs were successfully configured. Devices in the same VLAN communicated properly, while different VLANs did not communicate.</p>
+    </div>
+
+    <div class="w3-card-4 w3-margin-bottom w3-padding">
+      <h2 class="w3-text-teal">Experiment 9.3: Inter-VLAN Routing</h2>
+      
+      <h3>Aim</h3>
+      <p>To enable communication between different VLANs using inter-VLAN routing (Router-on-a-stick).</p>
+
+      <h3>Algorithm</h3>
+      <ol>
+        <li><b>Start.</b></li>
+        <li>Connect a Router to the VLAN-enabled Switch.</li>
+        <li>Configure the Switch port connected to the router as a <b>Trunk</b> link to carry multiple VLAN traffic.</li>
+        <li>Create logical sub-interfaces on the Router for each associated VLAN.</li>
+        <li>Enable 802.1Q encapsulation on each sub-interface and assign default gateway IP addresses.</li>
+        <li>Update the Default Gateway on each end device (PC).</li>
+        <li>Verify inter-VLAN routing using the ping command.</li>
+        <li><b>Stop.</b></li>
+      </ol>
+
+      <h3>Theory / Background</h3>
+      <div class="theory-box">
+        <p>In Experiment 9.2, we trapped the Teachers (VLAN 10) and Students (VLAN 20) so they can't talk. But what if the principal says they <i>must</i> be able to email each other? We need a Router to act as a bridge over the invisible wall.<br>
+        Instead of plugging two separate cables from the router into the switch, we plug in just ONE cable and tell the switch it is a <b>Trunk</b>. A Trunk is a super-highway that allows both VLAN 10 and VLAN 20 traffic to travel on the same physical cable. The router then receives the packet, figures out where it needs to go, and routes it across the wall.</p>
+      </div>
+
+      <h3>Step-by-Step Procedure</h3>
+      <ol>
+        <li class="step-text"><span class="highlight">Do NOT open a new file.</span> Keep the exact setup you just built in Experiment 9.2.</li>
+        <li class="step-text">Look at the bottom left. Click "Network Devices", then click the circle "Routers" icon. Drag the <b>1941</b> Router to the top of your workspace.</li>
+        <li class="step-text">Click the Lightning Bolt. Choose the Solid Black Line. Click the Router, choose <b>GigabitEthernet0/0</b>. Click the Switch, choose <b>FastEthernet0/5</b>.</li>
+        <li class="step-text"><span class="highlight">Configure the Switch Trunk:</span> Click the Switch. Go to the CLI tab. Press Enter. Type the following:</li>
+      </ol>
+      <div class="filter-box">
+<pre style="margin: 0;"><code>enable
+configure terminal
+interface fastethernet 0/5
+switchport mode trunk
+exit</code></pre>
+      </div>
+      <ol start="5">
+        <li class="step-text"><span class="highlight">Configure the Router:</span> Click the Router. Click the <b>CLI</b> tab. If it asks <i>"Would you like to enter the initial configuration dialog? [yes/no]"</i>, type <code>no</code> and press Enter. Press Enter again to get <code>Router></code>. Type the commands below exactly as shown. Note: The `.` in `gig0/0.10` is very important! It creates a virtual "sub-interface".</li>
+      </ol>
+      <div class="filter-box">
+<pre style="margin: 0;"><code>enable 
+configure terminal 
+
+interface gig0/0.10 
+encapsulation dot1Q 10 
+ip address 192.168.10.254 255.255.255.0 
+exit
+
+interface gig0/0.20 
+encapsulation dot1Q 20 
+ip address 192.168.20.254 255.255.255.0 
+exit
+
+interface gig0/0 
+no shutdown</code></pre>
+      </div>
+      <ol start="6">
+        <li class="step-text"><span class="highlight">Update the PCs (CRUCIAL STEP):</span> Computers won't know how to reach the router unless you tell them where the door is. We call the door a "Default Gateway". 
+            <ul>
+                <li>Click PC0 -> Desktop -> IP Configuration. In the "Default Gateway" box, type <code>192.168.10.254</code>. Do the same for PC1.</li>
+                <li>Click PC2 -> Desktop -> IP Configuration. In the "Default Gateway" box, type <code>192.168.20.254</code>. Do the same for PC3.</li>
+            </ul>
+        </li>
+        <li class="step-text"><span class="highlight">Test it:</span> Click PC0 -> Command Prompt. Type <code>ping 192.168.20.1</code>. The first try might say "Request timed out", but wait a second, and it will say "Reply from 192.168.20.1". It crossed the wall!</li>
+      </ol>
+
+      <h3>Expected Observations & Results</h3>
+      <p><b>Observation:</b> After creating VLANs, we used a router to allow communication between them. This showed how routing is required to connect different VLANs and how data moves between separate networks.</p>
+      <p><b>Result:</b> Inter-VLAN routing was successfully implemented, and devices in different VLANs communicated with each other.</p>
+    </div>
+
+    <div class="w3-card-4 w3-margin-bottom w3-padding">
+      <h2 class="w3-text-teal">Experiment 9.4: Wireless LAN Configuration</h2>
+      
+      <h3>Aim</h3>
+      <p>To configure a wireless LAN and enable communication between wireless devices.</p>
+
+      <h3>Algorithm</h3>
+      <ol>
+        <li><b>Start.</b></li>
+        <li>Deploy a Wireless Router and end devices (Laptops) onto the workspace.</li>
+        <li>Modify the hardware modules of the laptops to support wireless network interface cards (WPC300N).</li>
+        <li>Configure the Wireless Router with a specific SSID and WPA2-PSK security passphrase.</li>
+        <li>Connect the laptops to the broadcasted SSID using the configured security key.</li>
+        <li>Verify dynamic IP assignment (DHCP) and test end-to-end connectivity.</li>
+        <li><b>Stop.</b></li>
+      </ol>
+
+      <h3>Theory / Background</h3>
+      <div class="theory-box">
+        <p>A Wireless network removes the cables and replaces them with invisible radio waves (WiFi). To make this work, the Wireless Router needs to act as a <b>DHCP Server</b>. DHCP is an automated robot inside the router that hands out IP addresses to laptops automatically, so you don't have to type them in manually. We also need to set an SSID (Network Name) and a Security Password (WPA2) so hackers can't join.</p>
+      </div>
+
+      <h3>Step-by-Step Procedure</h3>
+      <ol>
+        <li class="step-text">Open a new Packet Tracer file (File -> New).</li>
+        <li class="step-text">Look at the bottom left. Click "Network Devices". Click the icon with the two antennas (Wireless Devices). Drag the <b>WRT300N</b> Wireless Router to the middle of the screen.</li>
+        <li class="step-text">Look at the bottom left. Click "End Devices". Drag two <b>Laptops</b> onto the screen.</li>
+        <li class="step-text"><span class="highlight">Install WiFi Cards in the Laptops:</span> By default, the laptops only have an ethernet cable port. Click Laptop0. Under the "Physical" tab, look closely at the picture of the laptop. Click the little round Power Button to turn the laptop OFF (the green light will turn off). Click the physical ethernet port on the side of the laptop picture and drag it into the yellow box on the left to throw it away. Now, drag the module named <b>WPC300N</b> (the wireless antenna) from the left list and drop it into the empty hole on the laptop. Click the Power Button to turn the laptop back ON. Do this exact same process for the second Laptop.</li>
+        <li class="step-text"><span class="highlight">Configure the Wireless Router:</span> Click the Wireless Router. Click the <b>GUI</b> tab at the top. 
+            <ul>
+                <li>Click <b>Wireless</b> at the top menu. Change the Network Name (SSID) to <code>VITWLAN</code>. Scroll to the very bottom and click <b>Save Settings</b>.</li>
+                <li>Click <b>Wireless Security</b> (a sub-menu under Wireless). Change the Security Mode to <b>WPA2 Personal</b>. Type the Passphrase: <code>smartcity@123</code>. Scroll to the bottom and click <b>Save Settings</b>.</li>
+            </ul>
+        </li>
+        <li class="step-text"><span class="highlight">Connect the Laptops to WiFi:</span> Click Laptop0. Go to the <b>Desktop</b> tab. Click the <b>PC Wireless</b> icon. Click the <b>Connect</b> tab. Wait 5 seconds and click Refresh. You will see <code>VITWLAN</code> appear. Click it, click Connect, type the password <code>smartcity@123</code>, and click Connect. You will see black radio wave lines appear connecting the laptop to the router! Do this for the second Laptop too.</li>
+        <li class="step-text">Open the Command Prompt on Laptop0 and type <code>ping 192.168.0.101</code> (the other laptop's automatic IP) to prove it works.</li>
+      </ol>
+
+      <h3>Expected Observations & Results</h3>
+      <p><b>Observation:</b> We set up a wireless network using a router and connected devices using WiFi. By assigning IP addresses and testing with ping, we verified that devices can communicate without cables.</p>
+      <p><b>Result:</b> Wireless LAN was successfully configured, and devices communicated wirelessly.</p>
+    </div>
+
+    <div class="w3-card-4 w3-margin-bottom w3-padding">
+      <h2 class="w3-text-teal">Experiment 9.5: ARP (Address Resolution Protocol)</h2>
+      
+      <h3>Aim</h3>
+      <p>To understand the working of Address Resolution Protocol (ARP).</p>
+
+      <h3>Algorithm</h3>
+      <ol>
+        <li><b>Start.</b></li>
+        <li>Connect two end devices to a switch and assign IP addresses.</li>
+        <li>Execute <code>arp -a</code> on the source device to confirm an empty ARP cache.</li>
+        <li>Initiate a ping to the destination device, forcing an ARP broadcast request to map the destination IP to its physical MAC address.</li>
+        <li>Execute <code>arp -a</code> again to verify the dynamically learned MAC address in the ARP table.</li>
+        <li>Execute <code>arp -d</code> to clear the cache.</li>
+        <li><b>Stop.</b></li>
+      </ol>
+
+      <h3>Theory / Background</h3>
+      <div class="theory-box">
+        <p><b>Why do we need ARP?</b> Every computer has two addresses. The IP Address (like 192.168.1.1) is like your home's ZIP code—it helps mail get to your general area. The MAC Address (like 00:1A:2B:3C:4D:5E) is burnt into the physical computer chip—it's like your exact GPS coordinates.<br>
+        When PC0 wants to ping PC1 (192.168.1.2), it knows the ZIP code, but it doesn't know the exact GPS coordinates. So PC0 yells on the network: <b>"WHO HAS 192.168.1.2? TELL ME YOUR MAC ADDRESS!"</b> PC1 yells back, "That's me, here is my MAC." PC0 saves this answer in a temporary memory called the <b>ARP Cache</b>.</p>
+      </div>
+
+      <h3>Step-by-Step Procedure</h3>
+      <ol>
+        <li class="step-text">Open a new file. Drag 1 Switch and 2 PCs. Connect them using the Lightning Bolt -> Solid Black Line (Copper Straight-Through).</li>
+        <li class="step-text">Give PC0 the IP address <code>192.168.1.1</code> (Desktop -> IP Config). Give PC1 the IP address <code>192.168.1.2</code>.</li>
+        <li class="step-text">Click PC0 -> Desktop -> Command Prompt.</li>
+        <li class="step-text">Type the command <code>arp -a</code> and press Enter. It will say "No ARP Entries Found" because your computer hasn't spoken to anyone yet, so its memory is blank.</li>
+        <li class="step-text">Type <code>ping 192.168.1.2</code> and press Enter. This forces your computer to send out that yelling ARP message to find the other computer. Wait for it to finish.</li>
+        <li class="step-text">Type <code>arp -a</code> again. Magic! You will now see <code>192.168.1.2</code> mapped directly to a long physical MAC address (something like 00D0.58...).</li>
+        <li class="step-text">Type <code>arp -d</code>. This deletes the memory. If you type <code>arp -a</code> again, it will be empty again.</li>
+      </ol>
+
+      <div class="filter-box">
+<pre style="margin: 0;"><code>PC> arp -a
+PC> ping 192.168.1.2
+PC> arp -a
+PC> arp -d</code></pre>
+      </div>
+
+      <h3>Expected Observations & Results</h3>
+      <p><b>Observation:</b> We used ping to trigger ARP and then checked how a device finds the MAC address of another device using its IP address. By viewing and clearing the ARP table, we observed how this mapping happens dynamically.</p>
+      <p><b>Result:</b> ARP successfully mapped IP addresses to MAC addresses dynamically, and the ARP table was observed and verified.</p>
+    </div>
+
+    <div class="w3-card-4 w3-margin-bottom w3-padding">
+      <h2 class="w3-text-teal">Experiment 9.6: RIP (Routing Information Protocol)</h2>
+      
+      <h3>Aim</h3>
+      <p>To configure and study the Routing Information Protocol (RIP).</p>
+
+      <h3>Algorithm</h3>
+      <ol>
+        <li><b>Start.</b></li>
+        <li>Deploy two Routers and two PCs. Establish local LAN and wide-area WAN connections.</li>
+        <li>Assign appropriate IPv4 addressing to all router interfaces and end devices.</li>
+        <li>Enable dynamic routing using the <code>router rip</code> command.</li>
+        <li>Switch to version 2 and advertise directly connected networks using the <code>network</code> command.</li>
+        <li>Verify routing topology updates using the <code>show ip route</code> command.</li>
+        <li><b>Stop.</b></li>
+      </ol>
+
+      <h3>Theory / Background</h3>
+      <div class="theory-box">
+        <p>If you have multiple routers connected together (like the Internet), they don't automatically know what networks the other routers are connected to. If Router A doesn't know what Router B is doing, data drops into a black hole.<br>
+        <b>Dynamic Routing Protocols</b> solve this. You type a command into the router to turn on RIP. RIP is a very simple protocol. Every 30 seconds, it literally shouts its entire address book to its neighbors. Now, all routers automatically learn how to reach every PC on the network.</p>
+      </div>
+
+      <h3>Step-by-Step Procedure</h3>
+      <ol>
+        <li class="step-text">Open a new file. Drag two <b>1941</b> Routers to the top of the screen. Drag two PCs to the bottom of the screen.</li>
+        <li class="step-text"><span class="highlight">Wire them:</span> Use a Solid Black Line to connect PC0 to Router0's <b>GigabitEthernet0/0</b> port. Use a Solid Black Line to connect PC1 to Router1's <b>GigabitEthernet0/0</b> port.</li>
+        <li class="step-text">Now, use the <b>Dashed Black Line</b> (Copper Cross-Over) to connect Router0 to Router1 using their <b>GigabitEthernet0/1</b> ports.</li>
+        <li class="step-text"><span class="highlight">Configure IPs on PCs:</span> Click PC0 -> Desktop -> IP Configuration. Set IP to <code>192.168.1.2</code> and Default Gateway to <code>192.168.1.1</code>. <br>Click PC1 -> Desktop -> IP Configuration. Set IP to <code>192.168.3.2</code> and Default Gateway to <code>192.168.3.1</code>.</li>
+        <li class="step-text"><span class="highlight">Turn on Router0's IP Addresses:</span> Click Router0 -> CLI. Type `no`, press Enter. Press Enter again. Type the following:</li>
+      </ol>
+      <div class="filter-box">
+<pre style="margin: 0;"><code>enable
+configure terminal
+interface gig0/0
+ip address 192.168.1.1 255.255.255.0
+no shutdown
+exit
+interface gig0/1
+ip address 10.0.0.1 255.0.0.0
+no shutdown
+exit</code></pre>
+      </div>
+      <ol start="6">
+        <li class="step-text"><span class="highlight">Turn on Router1's IP Addresses:</span> Click Router1 -> CLI. Type `no`, press Enter. Type:</li>
+      </ol>
+      <div class="filter-box">
+<pre style="margin: 0;"><code>enable
+configure terminal
+interface gig0/0
+ip address 192.168.3.1 255.255.255.0
+no shutdown
+exit
+interface gig0/1
+ip address 10.0.0.2 255.0.0.0
+no shutdown
+exit</code></pre>
+      </div>
+      <ol start="7">
+        <li class="step-text"><span class="highlight">Turn on RIP Routing on Router0:</span> Stay in the configuration terminal of Router0 and type:</li>
+      </ol>
+      <div class="filter-box">
+<pre style="margin: 0;"><code>router rip
+version 2
+network 192.168.1.0
+network 10.0.0.0
+no auto-summary
+end</code></pre>
+      </div>
+      <ol start="8">
+        <li class="step-text"><span class="highlight">Turn on RIP Routing on Router1:</span> Go to the configuration terminal of Router1 and type:</li>
+      </ol>
+      <div class="filter-box">
+<pre style="margin: 0;"><code>router rip
+version 2
+network 192.168.3.0
+network 10.0.0.0
+no auto-summary
+end</code></pre>
+      </div>
+      <ol start="9">
+        <li class="step-text"><span class="highlight">Verify:</span> On Router0, type <code>show ip route</code>. Look for the letter "R" on the left side. It means it learned a route via RIP. Now open PC0's Command Prompt and ping PC1: <code>ping 192.168.3.2</code>. It will work!</li>
+      </ol>
+
+      <h3>Expected Observations & Results</h3>
+      <p><b>Observation:</b> We connected multiple routers and configured RIP so they can share routing information. Then we tested communication between distant networks to see how routers automatically learn paths.</p>
+      <p><b>Result:</b> RIP protocol successfully exchanged routing information, and communication between networks was established.</p>
+    </div>
+
+    <div class="w3-card-4 w3-margin-bottom w3-padding">
+      <h2 class="w3-text-teal">Experiment 9.7: OSPF (Open Shortest Path First)</h2>
+      
+      <h3>Aim</h3>
+      <p>To configure OSPF routing protocol and observe its working.</p>
+
+      <h3>Algorithm</h3>
+      <ol>
+        <li><b>Start.</b></li>
+        <li>Enable OSPF using the <code>router ospf</code> command with a Process ID.</li>
+        <li>Identify directly connected networks and their corresponding Wildcard Masks.</li>
+        <li>Assign the configured networks to OSPF Area 0 (Backbone Area).</li>
+        <li>Verify neighbor adjacencies establishing a "FULL" state.</li>
+        <li>Verify optimal path selection using the <code>show ip route</code> command.</li>
+        <li><b>Stop.</b></li>
+      </ol>
+
+      <h3>Theory / Background</h3>
+      <div class="theory-box">
+        <p>RIP is very old and very dumb. It calculates the "best" path just by counting how many routers it has to jump through. If jumping through 1 router uses a 1990s dial-up modem, and jumping through 2 routers uses a modern Fiber-Optic cable, RIP will stupidly choose the dial-up modem because it's "1 jump instead of 2".<br>
+        <b>OSPF</b> is smart. It calculates the mathematical shortest path based on actual internet <i>Speed/Bandwidth</i>. <br>
+        <i>Note:</i> When configuring OSPF, you must use a "Wildcard Mask". It is the exact inverse of a subnet mask (e.g., 255.255.255.0 becomes 0.0.0.255, and 255.0.0.0 becomes 0.255.255.255).</p>
+      </div>
+
+      <h3>Step-by-Step Procedure</h3>
+      <ol>
+        <li class="step-text"><span class="highlight">Keep the exact same layout from Experiment 9.6. Do not make a new file.</span></li>
+        <li class="step-text"><span class="highlight">Remove RIP from Router0:</span> Click Router0 -> CLI. Type <code>configure terminal</code>. Type <code>no router rip</code>.</li>
+        <li class="step-text"><span class="highlight">Configure OSPF on Router0:</span> In Router0, type the commands below:</li>
+      </ol>
+      <div class="filter-box">
+<pre style="margin: 0;"><code>router ospf 1
+network 192.168.1.0 0.0.0.255 area 0
+network 10.0.0.0 0.255.255.255 area 0
+end</code></pre>
+      </div>
+      <ol start="4">
+        <li class="step-text"><span class="highlight">Remove RIP from Router1:</span> Click Router1 -> CLI. Type <code>configure terminal</code>. Type <code>no router rip</code>.</li>
+        <li class="step-text"><span class="highlight">Configure OSPF on Router1:</span> In Router1, type the commands below:</li>
+      </ol>
+      <div class="filter-box">
+<pre style="margin: 0;"><code>router ospf 1
+network 192.168.3.0 0.0.0.255 area 0
+network 10.0.0.0 0.255.255.255 area 0
+end</code></pre>
+      </div>
+      <ol start="6">
+        <li class="step-text">Wait 5 seconds. On the CLI screen, you will see a magical message pop up: <code>%OSPF-5-ADJCHG: Process 1, Nbr... from LOADING to FULL, Loading Done</code>. This means the routers are officially OSPF neighbors!</li>
+        <li class="step-text"><span class="highlight">Verify:</span> Type <code>show ip route</code>. Look for the letter "O". Type <code>show ip ospf neighbor</code> to see your neighbor listed.</li>
+      </ol>
+
+      <h3>Expected Observations & Results</h3>
+      <p><b>Observation:</b> We configured OSPF on the same network to allow routers to exchange routing information more efficiently. Then we verified that routers choose the best path and communication happens without delay.</p>
+      <p><b>Result:</b> OSPF successfully established routing between routers, and communication was achieved without packet loss.</p>
+    </div>
+
+    <div class="w3-card-4 w3-margin-bottom w3-padding">
+      <h2 class="w3-text-teal">Experiment 9.8: EIGRP (Enhanced Interior Gateway Routing Protocol)</h2>
+      
+      <h3>Aim</h3>
+      <p>To configure EIGRP and study its routing behavior.</p>
+
+      <h3>Algorithm</h3>
+      <ol>
+        <li><b>Start.</b></li>
+        <li>Enable EIGRP routing globally using an Autonomous System (AS) number.</li>
+        <li>Ensure all participating routers share the identical AS number.</li>
+        <li>Advertise directly connected networks into the EIGRP process.</li>
+        <li>Disable auto-summarization to allow for classless subnets to be advertised properly.</li>
+        <li>Verify DUAL algorithm routes via the routing table.</li>
+        <li><b>Stop.</b></li>
+      </ol>
+
+      <h3>Theory / Background</h3>
+      <div class="theory-box">
+        <p><b>EIGRP</b> is a custom routing protocol invented by Cisco. It is extremely fast. It calculates the absolute best path using a complex math formula involving both bandwidth and delay. Even better, it calculates a "Backup Path" and keeps it in memory. If someone accidentally cuts the main cable with a shovel, EIGRP switches to the backup path almost instantly (this is called "Fast Convergence").</p>
+      </div>
+
+      <h3>Step-by-Step Procedure</h3>
+      <ol>
+        <li class="step-text"><span class="highlight">Keep the exact same layout from Experiment 9.7. Do not make a new file.</span></li>
+        <li class="step-text"><span class="highlight">Remove OSPF from Router0:</span> Click Router0 -> CLI. Type <code>configure terminal</code>. Type <code>no router ospf 1</code>.</li>
+        <li class="step-text"><span class="highlight">Configure EIGRP on Router0:</span> In Router0, type the commands below. The "100" is the Autonomous System number; both routers must use the exact same number to talk to each other.</li>
+      </ol>
+      <div class="filter-box">
+<pre style="margin: 0;"><code>router eigrp 100
+network 192.168.1.0
+network 10.0.0.0
+no auto-summary
+end</code></pre>
+      </div>
+      <ol start="4">
+        <li class="step-text"><span class="highlight">Remove OSPF from Router1:</span> Click Router1 -> CLI. Type <code>configure terminal</code>. Type <code>no router ospf 1</code>.</li>
+        <li class="step-text"><span class="highlight">Configure EIGRP on Router1:</span> In Router1, type the commands below:</li>
+      </ol>
+      <div class="filter-box">
+<pre style="margin: 0;"><code>router eigrp 100
+network 192.168.3.0
+network 10.0.0.0
+no auto-summary
+end</code></pre>
+      </div>
+      <ol start="6">
+        <li class="step-text">Wait 2 seconds. A message will pop up: <code>%DUAL-5-NBRCHANGE: IP-EIGRP(0) 100: Neighbor 10.0.0.1 is up</code>.</li>
+        <li class="step-text"><span class="highlight">Verify:</span> Type <code>show ip route</code>. Look for the letter <b>"D"</b> next to the route. It uses "D" because EIGRP uses an algorithm called DUAL. Type <code>show ip eigrp neighbors</code> to verify the connection.</li>
+      </ol>
+
+      <h3>Expected Observations & Results</h3>
+      <p><b>Observation:</b> We configured EIGRP to enable fast and efficient routing between networks. By checking neighbors and testing connectivity, we confirmed that routers quickly learn routes and data flows smoothly.</p>
+      <p><b>Result:</b> EIGRP successfully established dynamic routing with fast convergence, and communication between networks was verified.</p>
+    </div>
+
+  </div>
+
+  <footer id="myFooter">
+    <div class="w3-container w3-theme-l2 w3-padding-32">
+      <h4>Student: Jivitesh Sharma | Reg No: 24BYB1071</h4>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+// Get the Sidebar and Overlay
+var mySidebar = document.getElementById("mySidebar");
+var myOverlay = document.getElementById("myOverlay");
+
+function w3_open() {
+  mySidebar.style.display = "block";
+  myOverlay.style.display = "block";
+}
+
+function w3_close() {
+  mySidebar.style.display = "none";
+  myOverlay.style.display = "none";
+}
+</script>
+
+</body>
+</html>

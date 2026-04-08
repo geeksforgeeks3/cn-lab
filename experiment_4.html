@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Exp 4: TCP Client-Server</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto">
+<style>
+body,h1,h2,h3,h4,h5,h6 {font-family: "Roboto", sans-serif}
+.w3-sidebar { z-index: 3; width: 250px; top: 0; bottom: 0; height: inherit; }
+code { background-color: #f4f4f4; padding: 2px 5px; border-radius: 4px; font-family: Consolas, monospace; color: #d63384; font-size: 1.05em;}
+pre { background-color: #272822; color: #f8f8f2; padding: 15px; overflow-x: auto; border-radius: 5px; }
+/* Critical Fix: Ensures C code inside dark blocks doesn't have pink/grey highlights */
+pre code { background-color: transparent !important; color: inherit !important; padding: 0; font-size: inherit; }
+.filter-box { background-color: #e7f3fe; border-left: 6px solid #2196F3; padding: 15px; margin-bottom: 15px; font-size: 15px;}
+.theory-box { background-color: #f9f9f9; border-left: 6px solid #4CAF50; padding: 15px; margin-bottom: 15px;}
+.beginner-box { background-color: #fff8e1; border-left: 6px solid #ffc107; padding: 15px; margin-bottom: 20px;}
+.step-text { font-size: 16px; line-height: 1.6; margin-bottom: 10px; }
+.highlight { font-weight: bold; color: #d32f2f; }
+</style>
+</head>
+<body>
+
+<header class="w3-bar w3-teal w3-hide-large w3-large">
+  <button class="w3-bar-item w3-button w3-teal w3-hover-white" onclick="w3_open()">&#9776;</button>
+  <span class="w3-bar-item">CN Lab Exam Prep</span>
+</header>
+
+<nav class="w3-sidebar w3-bar-block w3-collapse w3-large w3-theme-l5 w3-animate-left" id="mySidebar">
+  <a href="javascript:void(0)" onclick="w3_close()" class="w3-right w3-xlarge w3-padding-large w3-hover-black w3-hide-large" title="Close Menu">
+    <i class="fa fa-remove"></i>
+  </a>
+  <h4 class="w3-bar-item"><b>CN Lab Exam Prep</b></h4>
+  <a class="w3-bar-item w3-button w3-hover-black" href="index.html">Home</a>
+  <a class="w3-bar-item w3-button w3-hover-black" href="experiment_2_and_3.html">Exp 2 & 3: Error Detection & Hamming</a>
+  <a class="w3-bar-item w3-button w3-hover-black w3-teal" href="experiment_4.html">Exp 4: TCP Client-Server</a>
+  <a class="w3-bar-item w3-button w3-hover-black" href="experiment_5.html">Exp 5: ARQ Protocols</a>
+  <a class="w3-bar-item w3-button w3-hover-black" href="experiment_6.html">Exp 6: IPv4 & Subnetting</a>
+  <a class="w3-bar-item w3-button w3-hover-black" href="experiment_7.html">Exp 7: Routing Algorithms</a>
+  <a class="w3-bar-item w3-button w3-hover-black" href="experiment_9.html">Exp 9: Packet Tracer Labs</a>
+  <a class="w3-bar-item w3-button w3-hover-black" href="wireshark.html">Wireshark Analysis</a>
+</nav>
+
+<div class="w3-overlay w3-hide-large" onclick="w3_close()" style="cursor:pointer" title="close side menu" id="myOverlay"></div>
+
+<div class="w3-main" style="margin-left:250px">
+
+  <div class="w3-container w3-padding-32">
+    <h1 class="w3-text-teal">Experiment 4: TCP Client-Server Applications</h1>
+    <p>This module investigates the implementation of connection-oriented communication using the Transmission Control Protocol (TCP) through socket programming in C.</p>
+
+    <div class="beginner-box w3-card-2">
+      <h3 class="w3-text-orange"><b>🚦 Absolute Basics: How to run Client-Server code</b></h3>
+      <p>In this lab, you must simulate two different computers talking. This requires <b>TWO separate terminal windows</b> open at the same time.</p>
+      <ul>
+        <li><b>The Server:</b> Must be started first. It will "Listen" for the client.</li>
+        <li><b>The Client:</b> Connects to the server's IP and Port to send data.</li>
+        <li><b>Terminal Commands:</b>
+            <br>1. <code>nano filename.c</code> (to paste code)
+            <br>2. <code>gcc filename.c -o filename</code> (to compile)
+            <br>3. <code>chmod +x filename</code> (to make it an executable)
+            <br>4. <code>./filename</code> (to run)
+        </li>
+      </ul>
+    </div>
+
+    <div class="w3-card-4 w3-margin-bottom w3-padding">
+      <h2 class="w3-text-teal">Experiment 4.1: TCP Math Client-Server</h2>
+      
+      <h3>Aim</h3>
+      <p>To design and implement a client-server application using TCP sockets where the client sends mathematical queries (operator and operands) to the server, and the server processes the request and returns the result.</p>
+
+      <h3>Algorithm</h3>
+      <div class="w3-row">
+        <div class="w3-half w3-container">
+          <h4>Server Side</h4>
+          <ol>
+            <li><b>Start.</b></li>
+            <li>Create a socket using <code>socket()</code>.</li>
+            <li>Bind the socket to a specific IP and Port (8080) using <code>bind()</code>.</li>
+            <li>Enable <code>listen()</code> to wait for connections.</li>
+            <li>Use <code>accept()</code> to establish a connection with a client.</li>
+            <li><code>read()</code> the operator and two numbers from the client.</li>
+            <li>Execute the arithmetic operation (+, -, *, /).</li>
+            <li><code>write()</code> the resulting integer back to the client.</li>
+            <li>Close connection and <b>Stop.</b></li>
+          </ol>
+        </div>
+        <div class="w3-half w3-container">
+          <h4>Client Side</h4>
+          <ol>
+            <li><b>Start.</b></li>
+            <li>Create a socket using <code>socket()</code>.</li>
+            <li>Initialize server address and use <code>connect()</code> to link to the server.</li>
+            <li>Accept operator and two numbers from the user.</li>
+            <li><code>write()</code> the data over the socket to the server.</li>
+            <li><code>read()</code> the calculated result from the server.</li>
+            <li>Display the result on the screen.</li>
+            <li>Close socket and <b>Stop.</b></li>
+          </ol>
+        </div>
+      </div>
+
+      <h3>Theory / Background</h3>
+      <div class="theory-box">
+        <p>TCP is a reliable, connection-oriented protocol at the Transport Layer. Socket programming allows applications to communicate via unique IP/Port combinations. The server creates a "Passive Socket" to wait for connections, while the client creates an "Active Socket" to initiate communication.</p>
+      </div>
+
+      <h3>Step-by-Step Procedure</h3>
+      <ol>
+        <li class="step-text">Terminal 1 was opened to create the server file <code>math_server.c</code>.</li>
+        <li class="step-text">The source code was compiled using <code>gcc</code> and permissions were set via <code>chmod +x m_server</code>.</li>
+        <li class="step-text">The server was executed using <code>./m_server</code> to begin listening on Port 8080.</li>
+        <li class="step-text">Terminal 2 was opened to create the client file <code>math_client.c</code>.</li>
+        <li class="step-text">The client code was compiled and granted execution rights using <code>chmod +x m_client</code>.</li>
+        <li class="step-text">The client was executed, and inputs were provided to verify the mathematical processing by the server.</li>
+      </ol>
+
+      <h3>Commands & Compilation</h3>
+      <div class="filter-box">
+        <b>Terminal 1 (Server):</b><br>
+        <code>gcc math_server.c -o m_server</code><br>
+        <code>chmod +x m_server</code><br>
+        <code>./m_server</code><br><br>
+        <b>Terminal 2 (Client):</b><br>
+        <code>gcc math_client.c -o m_client</code><br>
+        <code>chmod +x m_client</code><br>
+        <code>./m_client</code>
+      </div>
+
+      <h3>Server C Source Code (<code>math_server.c</code>)</h3>
+      <pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+#include &lt;unistd.h&gt;
+#include &lt;arpa/inet.h&gt;
+
+int main() {
+    int server_fd, new_socket;
+    struct sockaddr_in address;
+    int addrlen = sizeof(address);
+    int num1, num2, result;
+    char operator;
+    
+    if ((server_fd = socket(AF_INET, SOCK_STREAM, 0)) == 0) {
+        perror("Socket failed");
+        exit(EXIT_FAILURE);
+    }
+    
+    address.sin_family = AF_INET;
+    address.sin_addr.s_addr = INADDR_ANY;
+    address.sin_port = htons(8080);
+    
+    if (bind(server_fd, (struct sockaddr *)&address, sizeof(address)) &lt; 0) {
+        perror("Bind failed");
+        exit(EXIT_FAILURE);
+    }
+    
+    if (listen(server_fd, 3) &lt; 0) {
+        perror("Listen failed");
+        exit(EXIT_FAILURE);
+    }
+    printf("24BYB Math Server Listening on Port 8080...\n");
+    
+    if ((new_socket = accept(server_fd, (struct sockaddr *)&address, (socklen_t*)&addrlen)) &lt; 0) {
+        perror("Accept failed");
+        exit(EXIT_FAILURE);
+    }
+    
+    read(new_socket, &operator, sizeof(operator));
+    read(new_socket, &num1, sizeof(int));
+    read(new_socket, &num2, sizeof(int));
+    printf("Received: %d %c %d\n", num1, operator, num2);
+    
+    switch(operator) {
+        case '+': result = num1 + num2; break;
+        case '-': result = num1 - num2; break;
+        case '*': result = num1 * num2; break;
+        case '/': result = (num2 != 0) ? num1 / num2 : 0; break;
+        default: result = 0;
+    }
+    
+    write(new_socket, &result, sizeof(result));
+    printf("Result sent: %d\n", result);
+    
+    close(new_socket);
+    close(server_fd);
+    return 0;
+}</code></pre>
+
+      <h3>Client C Source Code (<code>math_client.c</code>)</h3>
+      <pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;unistd.h&gt;
+#include &lt;arpa/inet.h&gt;
+
+int main() {
+    int sock = 0, num1, num2, result;
+    struct sockaddr_in serv_addr;
+    char operator;
+    
+    if ((sock = socket(AF_INET, SOCK_STREAM, 0)) &lt; 0) {
+        printf("\n Socket creation error \n");
+        return -1;
+    }
+    
+    serv_addr.sin_family = AF_INET;
+    serv_addr.sin_port = htons(8080);
+    if (inet_pton(AF_INET, "127.0.0.1", &serv_addr.sin_addr) &lt;= 0) {
+        printf("\nInvalid address\n");
+        return -1;
+    }
+    
+    if (connect(sock, (struct sockaddr *)&serv_addr, sizeof(serv_addr)) &lt; 0) {
+        printf("\nConnection Failed. Is the server running in Terminal 1? \n");
+        return -1;
+    }
+    
+    printf("24BYB Enter Operator (+, -, *, /): ");
+    scanf("%c", &operator);
+    printf("Enter two numbers: ");
+    scanf("%d %d", &num1, &num2);
+    
+    write(sock, &operator, sizeof(operator));
+    write(sock, &num1, sizeof(int));
+    write(sock, &num2, sizeof(int));
+    
+    read(sock, &result, sizeof(result));
+    printf("Server response: %d\n", result);
+    
+    close(sock);
+    return 0;
+}</code></pre>
+      
+      <h3>Expected Observations / Results</h3>
+      <p><b>Observation:</b> The client successfully transmitted mathematical parameters. The server accurately received the payload, executed the calculation, and returned the integer result, which was successfully printed by the client.</p>
+      <p><b>Result:</b> The TCP connection and bidirectional data transfer were verified for arithmetic processing.</p>
+    </div>
+
+    <div class="w3-card-4 w3-margin-bottom w3-padding">
+      <h2 class="w3-text-teal">Experiment 4.2: TCP Chat Application</h2>
+      
+      <h3>Aim</h3>
+      <p>To implement a half-duplex chat application using TCP sockets where the client and server can exchange text messages in an alternating manner until termination.</p>
+
+      <h3>Algorithm</h3>
+      <ol>
+          <li><b>Start.</b></li>
+          <li>Initialize the TCP connection (Socket, Bind, Listen, Accept for Server; Socket, Connect for Client).</li>
+          <li>Enter an infinite <code>while(1)</code> loop.</li>
+          <li><b>Client:</b> Accept string input from user via <code>fgets</code>, <code>write()</code> to server.</li>
+          <li><b>Server:</b> <code>read()</code> the client message, display it, accept user response, <code>write()</code> back to client.</li>
+          <li>If the string "exit" is detected in the transmission buffer, break the loop.</li>
+          <li>Close all sockets and <b>Stop.</b></li>
+      </ol>
+
+      <h3>Theory / Background</h3>
+      <div class="theory-box">
+        <p>A half-duplex chat allows communication in both directions but only one party can transmit at a time. This is implemented by using sequential <code>read()</code> and <code>write()</code> calls, ensuring that one terminal blocks while the other provides input.</p>
+      </div>
+
+      <h3>Step-by-Step Procedure</h3>
+      <ol>
+        <li class="step-text">The source files <code>chat_server.c</code> and <code>chat_client.c</code> were created in the terminal environment.</li>
+        <li class="step-text">Both files were compiled and granted executable status using <code>chmod +x</code>.</li>
+        <li class="step-text">The server was started, followed by the client initialization in a separate terminal.</li>
+        <li class="step-text">Messages were exchanged iteratively to confirm synchronization.</li>
+        <li class="step-text">The connection was closed by sending the "exit" command from either endpoint.</li>
+      </ol>
+
+      <h3>Commands & Compilation</h3>
+      <div class="filter-box">
+        <b>Terminal 1 (Server):</b><br>
+        <code>gcc chat_server.c -o c_server</code><br>
+        <code>chmod +x c_server</code><br>
+        <code>./c_server</code><br><br>
+        <b>Terminal 2 (Client):</b><br>
+        <code>gcc chat_client.c -o c_client</code><br>
+        <code>chmod +x c_client</code><br>
+        <code>./c_client</code>
+      </div>
+
+      <h3>Server C Source Code (<code>chat_server.c</code>)</h3>
+      <pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+#include &lt;unistd.h&gt;
+#include &lt;arpa/inet.h&gt;
+
+#define PORT 8081
+#define BUFFER_SIZE 1024
+
+int main() {
+    int server_fd, new_socket;
+    struct sockaddr_in address;
+    int addrlen = sizeof(address);
+    char buffer[BUFFER_SIZE] = {0};
+    char message[BUFFER_SIZE];
+
+    server_fd = socket(AF_INET, SOCK_STREAM, 0);
+    address.sin_family = AF_INET;
+    address.sin_addr.s_addr = INADDR_ANY;
+    address.sin_port = htons(PORT);
+
+    bind(server_fd, (struct sockaddr *)&address, sizeof(address));
+    listen(server_fd, 3);
+    printf("24BYB Chat Server listening on port %d...\n", PORT);
+
+    new_socket = accept(server_fd, (struct sockaddr *)&address, (socklen_t*)&addrlen);
+
+    while (1) {
+        memset(buffer, 0, BUFFER_SIZE);
+        int valread = read(new_socket, buffer, BUFFER_SIZE);
+        if (valread &lt;= 0) break;
+        printf("Client: %s", buffer);
+        if (strncmp("exit", buffer, 4) == 0) break;
+
+        printf("Server: ");
+        fgets(message, BUFFER_SIZE, stdin);
+        write(new_socket, message, strlen(message));
+        if (strncmp("exit", message, 4) == 0) break;
+    }
+
+    close(new_socket);
+    close(server_fd);
+    return 0;
+}</code></pre>
+
+      <h3>Client C Source Code (<code>chat_client.c</code>)</h3>
+      <pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+#include &lt;unistd.h&gt;
+#include &lt;arpa/inet.h&gt;
+
+#define PORT 8081
+#define BUFFER_SIZE 1024
+
+int main() {
+    int sock = 0;
+    struct sockaddr_in serv_addr;
+    char buffer[BUFFER_SIZE] = {0};
+    char message[BUFFER_SIZE];
+
+    sock = socket(AF_INET, SOCK_STREAM, 0);
+    serv_addr.sin_family = AF_INET;
+    serv_addr.sin_port = htons(PORT);
+    inet_pton(AF_INET, "127.0.0.1", &serv_addr.sin_addr);
+
+    if (connect(sock, (struct sockaddr *)&serv_addr, sizeof(serv_addr)) &lt; 0) {
+        printf("Connection Failed\n");
+        return -1;
+    }
+
+    printf("24BYB Connected to Server. Type 'exit' to quit.\n");
+
+    while (1) {
+        printf("Client: ");
+        fgets(message, BUFFER_SIZE, stdin);
+        write(sock, message, strlen(message));
+        if (strncmp("exit", message, 4) == 0) break;
+
+        memset(buffer, 0, BUFFER_SIZE);
+        int valread = read(sock, buffer, BUFFER_SIZE);
+        if (valread &lt;= 0) break;
+        printf("Server: %s", buffer);
+        if (strncmp("exit", buffer, 4) == 0) break;
+    }
+
+    close(sock);
+    return 0;
+}</code></pre>
+
+      <h3>Expected Observations / Results</h3>
+      <p><b>Observation:</b> The client and server were able to transmit and receive text strings in turns. The use of the "exit" command effectively terminated both processes and closed the socket connection.</p>
+      <p><b>Result:</b> The TCP half-duplex chat program was successfully implemented and verified.</p>
+    </div>
+
+  </div>
+
+  <footer id="myFooter">
+    <div class="w3-container w3-theme-l2 w3-padding-32">
+      <h4>Student: xyz | Reg No: 24BYB</h4>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+// Get the Sidebar and Overlay
+var mySidebar = document.getElementById("mySidebar");
+var myOverlay = document.getElementById("myOverlay");
+
+function w3_open() {
+  mySidebar.style.display = "block";
+  myOverlay.style.display = "block";
+}
+
+function w3_close() {
+  mySidebar.style.display = "none";
+  myOverlay.style.display = "none";
+}
+</script>
+
+</body>
+</html>

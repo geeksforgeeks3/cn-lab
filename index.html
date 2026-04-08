@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Computer Networks Lab Manual</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto">
+<style>
+body,h1,h2,h3,h4,h5,h6 {font-family: "Roboto", sans-serif}
+.w3-sidebar {
+  z-index: 3;
+  width: 250px;
+  top: 0;
+  bottom: 0;
+  height: inherit;
+}
+</style>
+</head>
+<body>
+<header class="w3-bar w3-teal w3-hide-large w3-large">
+  <button class="w3-bar-item w3-button w3-teal w3-hover-white" onclick="w3_open()">&#9776;</button>
+  <span class="w3-bar-item">CN Lab Exam Prep</span>
+</header>
+<nav class="w3-sidebar w3-bar-block w3-collapse w3-large w3-theme-l5 w3-animate-left" id="mySidebar">
+  <a href="javascript:void(0)" onclick="w3_close()" class="w3-right w3-xlarge w3-padding-large w3-hover-black w3-hide-large" title="Close Menu">
+    <i class="fa fa-remove"></i>
+  </a>
+  <h4 class="w3-bar-item"><b>CN Lab Exam Prep</b></h4>
+  <a class="w3-bar-item w3-button w3-hover-black" href="index.html">Home</a>
+  <a class="w3-bar-item w3-button w3-hover-black" href="experiment_2_and_3.html">Exp 2 & 3: Error Detection & Hamming</a>
+  <a class="w3-bar-item w3-button w3-hover-black" href="experiment_4.html">Exp 4: TCP Client-Server</a>
+  <a class="w3-bar-item w3-button w3-hover-black" href="experiment_5.html">Exp 5: ARQ Protocols</a>
+  <a class="w3-bar-item w3-button w3-hover-black" href="experiment_6.html">Exp 6: IPv4 & Subnetting</a>
+  <a class="w3-bar-item w3-button w3-hover-black" href="experiment_7.html">Exp 7: Routing Algorithms</a>
+  <a class="w3-bar-item w3-button w3-hover-black" href="experiment_9.html">Exp 9: Packet Tracer Labs</a>
+  <a class="w3-bar-item w3-button w3-hover-black" href="wireshark.html">Wireshark Analysis</a>
+</nav>
+<div class="w3-overlay w3-hide-large" onclick="w3_close()" style="cursor:pointer" title="close side menu" id="myOverlay"></div>
+<div class="w3-overlay w3-hide-large" onclick="w3_close()" style="cursor:pointer" title="close side menu" id="myOverlay"></div>
+
+<div class="w3-main" style="margin-left:250px">
+
+  <div class="w3-row w3-padding-64">
+    <div class="w3-twothird w3-container">
+      <h1 class="w3-text-teal">Computer Networks Laboratory Manual</h1>
+      <p>Welcome to the comprehensive study guide for your Computer Networks lab exam. This portal contains detailed step-by-step procedures, theoretical backgrounds, C programming codes, and expected observations for all your experiments.</p>
+      
+      <div class="w3-panel w3-leftbar w3-light-grey">
+        <p><i>"The program successfully facilitates four major error detection techniques. It handles bitwise logic for VRC/LRC, modulo-2 arithmetic for CRC, and 1's complement summation for Checksum."</i></p>
+      </div>
+
+      <p>Use the sidebar to navigate through the different experiments. Each page follows a strict format optimized for exam preparation:</p>
+      <ul>
+        <li><b>Aim:</b> The objective of the experiment.</li>
+        <li><b>Theory / Background:</b> In-depth conceptual knowledge required to understand the code or network setup.</li>
+        <li><b>Step-by-Step Procedure:</b> Logical flow of the execution.</li>
+        <li><b>Commands & Filters:</b> CLI commands, compilation steps, or Wireshark filters used.</li>
+        <li><b>Expected Observations / Results:</b> Sample inputs and outputs to verify your work.</li>
+        <li><b>Result:</b> Final concluding statement.</li>
+      </ul>
+    </div>
+  </div>
+
+  <footer id="myFooter">
+    <div class="w3-container w3-theme-l2 w3-padding-32">
+      <h4>Student: xyz | Reg No: 24BYB</h4>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+// Get the Sidebar
+var mySidebar = document.getElementById("mySidebar");
+var myOverlay = document.getElementById("myOverlay");
+function w3_open() {
+  if (mySidebar.style.display === 'block') {
+    mySidebar.style.display = 'none';
+    myOverlay.style.display = "none";
+  } else {
+    mySidebar.style.display = 'block';
+    myOverlay.style.display = "block";
+  }
+}
+function w3_close() {
+  mySidebar.style.display = "none";
+  myOverlay.style.display = "none";
+}
+var mySidebar = document.getElementById("mySidebar");
+var myOverlay = document.getElementById("myOverlay");
+
+function w3_open() {
+  mySidebar.style.display = "block";
+  myOverlay.style.display = "block";
+}
+
+function w3_close() {
+  mySidebar.style.display = "none";
+  myOverlay.style.display = "none";
+}
+</script>
+
+</body>
+</html>

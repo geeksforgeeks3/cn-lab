@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Exp 6: IPv4 & Subnetting</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto">
+<style>
+body,h1,h2,h3,h4,h5,h6 {font-family: "Roboto", sans-serif}
+.w3-sidebar { z-index: 3; width: 250px; top: 0; bottom: 0; height: inherit; }
+code { background-color: #f4f4f4; padding: 2px 5px; border-radius: 4px; font-family: Consolas, monospace; color: #d63384; font-size: 1.05em;}
+pre { background-color: #272822; color: #f8f8f2; padding: 15px; overflow-x: auto; border-radius: 5px; }
+/* Critical Fix: Removes pink/grey highlights from inside dark code blocks */
+pre code { background-color: transparent !important; color: inherit !important; padding: 0; font-size: inherit; }
+.filter-box { background-color: #e7f3fe; border-left: 6px solid #2196F3; padding: 15px; margin-bottom: 15px; font-size: 15px;}
+.theory-box { background-color: #f9f9f9; border-left: 6px solid #4CAF50; padding: 15px; margin-bottom: 15px;}
+.beginner-box { background-color: #fff8e1; border-left: 6px solid #ffc107; padding: 15px; margin-bottom: 20px;}
+.step-text { font-size: 16px; line-height: 1.6; margin-bottom: 10px; }
+.highlight { font-weight: bold; color: #d32f2f; }
+</style>
+</head>
+<body>
+
+<header class="w3-bar w3-teal w3-hide-large w3-large">
+  <button class="w3-bar-item w3-button w3-teal w3-hover-white" onclick="w3_open()">&#9776;</button>
+  <span class="w3-bar-item">CN Lab Exam Prep</span>
+</header>
+
+<nav class="w3-sidebar w3-bar-block w3-collapse w3-large w3-theme-l5 w3-animate-left" id="mySidebar">
+  <a href="javascript:void(0)" onclick="w3_close()" class="w3-right w3-xlarge w3-padding-large w3-hover-black w3-hide-large" title="Close Menu">
+    <i class="fa fa-remove"></i>
+  </a>
+  <h4 class="w3-bar-item"><b>CN Lab Exam Prep</b></h4>
+  <a class="w3-bar-item w3-button w3-hover-black" href="index.html">Home</a>
+  <a class="w3-bar-item w3-button w3-hover-black" href="experiment_2_and_3.html">Exp 2 & 3: Error Detection & Hamming</a>
+  <a class="w3-bar-item w3-button w3-hover-black" href="experiment_4.html">Exp 4: TCP Client-Server</a>
+  <a class="w3-bar-item w3-button w3-hover-black" href="experiment_5.html">Exp 5: ARQ Protocols</a>
+  <a class="w3-bar-item w3-button w3-hover-black w3-teal" href="experiment_6.html">Exp 6: IPv4 & Subnetting</a>
+  <a class="w3-bar-item w3-button w3-hover-black" href="experiment_7.html">Exp 7: Routing Algorithms</a>
+  <a class="w3-bar-item w3-button w3-hover-black" href="experiment_9.html">Exp 9: Packet Tracer Labs</a>
+  <a class="w3-bar-item w3-button w3-hover-black" href="wireshark.html">Wireshark Analysis</a>
+</nav>
+
+<div class="w3-overlay w3-hide-large" onclick="w3_close()" style="cursor:pointer" title="close side menu" id="myOverlay"></div>
+
+<div class="w3-main" style="margin-left:250px">
+
+  <div class="w3-container w3-padding-32">
+    <h1 class="w3-text-teal">Experiment 6: IPv4 & Subnetting</h1>
+    
+    <div class="beginner-box w3-card-2">
+      <h3 class="w3-text-orange"><b>🚦 Absolute Basics: Compiling and Permissions</b></h3>
+      <p>Before executing the C programs, the source code must be compiled and granted execution permissions. Use the following terminal sequence:</p>
+      <ol>
+        <li><b>Create:</b> <code>nano exp6.c</code> (Paste code, then Ctrl+O, Enter, Ctrl+X).</li>
+        <li><b>Compile:</b> <code>gcc exp6.c -o exp6 -lm</code> (The <code>-lm</code> flag is required for math functions).</li>
+        <li><b>Permissions:</b> <code>chmod +x exp6</code>.</li>
+        <li><b>Execute:</b> <code>./exp6</code></li>
+      </ol>
+    </div>
+
+    <div class="w3-card-4 w3-margin-bottom w3-padding">
+      <h2 class="w3-text-teal">Experiment 6.1 & 6.2: IP Converter and Subnet Calculator</h2>
+      
+      <h3>Aim</h3>
+      <p>To implement a C program capable of converting IPv4 addresses between binary, dotted-decimal, and hexadecimal formats, and to calculate network parameters including Network ID, Broadcast ID, and host ranges for subnets.</p>
+
+      <h3>Algorithm</h3>
+      <ol>
+          <li><b>Start.</b></li>
+          <li><b>Part 1: IP Format Conversion</b>
+            <ul>
+                <li>Accept an IPv4 address string from the user.</li>
+                <li>Detect format: If the string contains dots, treat as Decimal; if it begins with '0x', treat as Hex; otherwise, treat as Binary.</li>
+                <li>Convert the input into a standard 32-bit unsigned integer.</li>
+                <li>Display the converted value in the target format (Binary, Hex, or Dotted-Decimal).</li>
+            </ul>
+          </li>
+          <li><b>Part 2: Subnet Calculation</b>
+            <ul>
+                <li>Input the Base IP and Addressing Type (Classful or Classless).</li>
+                <li>Determine the Network Bits (CIDR). For Classful, derive CIDR from the first octet.</li>
+                <li>Input the required number of subnets ($N$).</li>
+                <li>Calculate borrowed bits ($b$) using the formula $2^b \ge N$.</li>
+                <li>Calculate New CIDR = Original CIDR + $b$.</li>
+                <li>Iteratively generate Network IDs, Usable Host Ranges, and Broadcast addresses for each subnet.</li>
+            </ul>
+          </li>
+          <li><b>Stop.</b></li>
+      </ol>
+
+      <h3>Theory / Background</h3>
+      <div class="theory-box">
+        <p>An IPv4 address is a 32-bit logical identifier. Subnetting involves dividing a single large network into multiple smaller logical networks by "borrowing" bits from the host portion of the address. This allows for efficient address space utilization and improved network security.</p>
+      </div>
+
+      <h3>Step-by-Step Procedure</h3>
+      <ol>
+        <li class="step-text">The Linux terminal was initialized and a new C source file named <code>exp6.c</code> was created.</li>
+        <li class="step-text">The source code implementing IP format parsing and subnet calculation logic was transcribed into the file.</li>
+        <li class="step-text">The code was compiled using the GCC compiler with the math library linked: <code>gcc exp6.c -o exp6 -lm</code>.</li>
+        <li class="step-text">Execution permissions were assigned to the compiled binary using <code>chmod +x exp6</code>.</li>
+        <li class="step-text">The program was executed, and the Subnet Calculator was tested using the input <code>192.168.10.0</code> with 4 subnets requested.</li>
+        <li class="step-text">The resulting table containing Network IDs and host ranges was verified against theoretical calculations.</li>
+      </ol>
+
+      <h3>Commands & Compilation</h3>
+      <div class="filter-box">
+        <code>nano exp6.c</code><br>
+        <code>gcc exp6.c -o exp6 -lm</code><br>
+        <code>chmod +x exp6</code><br>
+        <code>./exp6</code>
+      </div>
+
+      <h3>C Source Code</h3>
+      <pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+#include &lt;math.h&gt;
+#include &lt;stdint.h&gt;
+
+// This function prints the IP with dots between the numbers
+void print_ip(uint32_t ip) {
+    printf("%d.%d.%d.%d", (ip&gt;&gt;24) & 0xFF, (ip&gt;&gt;16) & 0xFF, (ip&gt;&gt;8) & 0xFF, ip & 0xFF);
+}
+
+// This function takes what the user types and turns it into pure numbers
+uint32_t parse_input(char *str) {
+    uint32_t ip = 0;
+    int a, b, c, d;
+    // If they typed dots, it's a normal decimal IP
+    if (strchr(str, '.')) {
+        sscanf(str, "%d.%d.%d.%d", &a, &b, &c, &d);
+        ip = (a&lt;&lt;24) | (b&lt;&lt;16) | (c&lt;&lt;8) | d;
+    } else if (strstr(str, "0x") || strstr(str, "0X")) {
+        ip = (uint32_t)strtoul(str, NULL, 16); // Hexadecimal
+    } else {
+        ip = (uint32_t)strtoul(str, NULL, 2);  // Binary
+    }
+    return ip;
+}
+
+// Option 1: IP Converter
+void ip_converter() {
+    char input[50], choice[10];
+    uint32_t ip_val;
+    printf("\n--- 6.1 IP Converter ---\n");
+    printf("Enter IP (Binary, Decimal, Hex): ");
+    scanf("%s", input);
+    ip_val = parse_input(input);
+    printf("Detected Integer Value: %u\n", ip_val);
+    printf("Convert to (binary/hex/dot): ");
+    scanf("%s", choice);
+    
+    if (strstr(choice, "dot")) {
+        printf("Dotted: "); print_ip(ip_val); printf("\n");
+    } else if (strstr(choice, "hex")) {
+        printf("Hex: 0x%08X\n", ip_val);
+    } else if (strstr(choice, "bin")) {
+        printf("Binary: ");
+        for (int i = 31; i &gt;= 0; i--) {
+            printf("%d", (ip_val &gt;&gt; i) & 1);
+            if (i % 8 == 0 && i != 0) printf("."); // Add a dot every 8 bits
+        }
+        printf("\n");
+    }
+}
+
+// Option 2: Subnet Calculator
+void subnet_calculator() {
+    char ip_str[20], type[20];
+    int cidr, num_subnets, bits_borrowed = 0;
+    uint32_t ip_val, subnet_size;
+    
+    printf("\n--- 6.2 Subnet Calculator ---\n");
+    printf("Enter IPv4 Address: ");
+    scanf("%s", ip_str);
+    ip_val = parse_input(ip_str);
+    
+    printf("Addressing type (classful / classless): ");
+    scanf("%s", type);
+    
+    // Classless uses Slash notation (like /24)
+    if (strstr(type, "classless")) {
+        printf("Enter Network Bits (CIDR/Slash): ");
+        scanf("%d", &cidr);
+    } else {
+        // Classful automatically guesses based on the first number
+        int first = (ip_val &gt;&gt; 24) & 0xFF;
+        if (first &lt;= 127) { printf("Class A detected.\n"); cidr = 8; }
+        else if (first &lt;= 191) { printf("Class B detected.\n"); cidr = 16; }
+        else if (first &lt;= 223) { printf("Class C detected.\n"); cidr = 24; }
+        else { printf("Multicast/Reserved.\n"); return; }
+    }
+    
+    printf("Enter number of subnets required: ");
+    scanf("%d", &num_subnets);
+    
+    // Do the math: How many bits do we need to borrow to make this many subnets?
+    if (num_subnets &gt; 1)
+        bits_borrowed = (int) ceil(log2(num_subnets));
+        
+    int new_cidr = cidr + bits_borrowed;
+    if (new_cidr &gt; 30) {
+        printf("Error: Too many subnets, no room for hosts.\n");
+        return;
+    }
+    
+    subnet_size = 1 &lt;&lt; (32 - new_cidr);
+    printf("\n--- Results ---\n");
+    printf("New CIDR: /%d (Borrowed %d bits)\n", new_cidr, bits_borrowed);
+    printf("Hosts per subnet: %d (Usable: %d)\n\n", subnet_size, subnet_size - 2);
+    printf("%-4s | %-15s | %-15s | %-15s\n", "No.", "Network ID", "Range", "Broadcast");
+    
+    uint32_t base_mask = 0xFFFFFFFF &lt;&lt; (32 - cidr);
+    uint32_t base_network = ip_val & base_mask;
+    
+    // Print the table row by row
+    for (int i = 0; i &lt; num_subnets; i++) {
+        uint32_t current_net = base_network + (i * subnet_size);
+        uint32_t broadcast = current_net + subnet_size - 1;
+        uint32_t first = current_net + 1;
+        uint32_t last = broadcast - 1;
+        
+        printf("%-4d | %d.%d.%d.%-3d | %d.%d.%d.%-3d-%-3d | %d.%d.%d.%d\n",
+            i+1,
+            (current_net&gt;&gt;24)&0xFF, (current_net&gt;&gt;16)&0xFF, (current_net&gt;&gt;8)&0xFF, current_net&0xFF,
+            (first&gt;&gt;24)&0xFF, (first&gt;&gt;16)&0xFF, (first&gt;&gt;8)&0xFF, first&0xFF, last&0xFF,
+            (broadcast&gt;&gt;24)&0xFF, (broadcast&gt;&gt;16)&0xFF, (broadcast&gt;&gt;8)&0xFF, broadcast&0xFF
+        );
+    }
+}
+
+int main() {
+    int choice;
+    printf("Name: xyz\nRegNo: 24BYB\n");
+    
+    // Keep asking the user what they want to do until they choose Exit
+    while(1) {
+        printf("\n1. IP Converter\n2. Subnet Calculator\n3. Exit\nSelect: ");
+        scanf("%d", &choice);
+        switch(choice) {
+            case 1: ip_converter(); break;
+            case 2: subnet_calculator(); break;
+            case 3: exit(0);
+            default: printf("Invalid.\n");
+        }
+    }
+    return 0;
+}</code></pre>
+
+      <h3>Expected Observations / Results</h3>
+      <p><b>Observation:</b> Upon execution, the program correctly parsed the input formats. For the subnetting request, it accurately calculated the bits required to be borrowed (e.g., borrowing 2 bits to create 4 subnets from a /24 network) and generated the correct sequential Network and Broadcast IDs.</p>
+      <p><b>Result:</b> The implementation of the IP converter and subnet calculator was successful. The software effectively automated the complex task of binary-to-decimal conversion and subnet masking.</p>
+    </div>
+  </div>
+
+  <footer id="myFooter">
+    <div class="w3-container w3-theme-l2 w3-padding-32">
+      <h4>Student: xyz | Reg No: 24BYB</h4>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+// Get the Sidebar and Overlay
+var mySidebar = document.getElementById("mySidebar");
+var myOverlay = document.getElementById("myOverlay");
+
+function w3_open() {
+  mySidebar.style.display = "block";
+  myOverlay.style.display = "block";
+}
+
+function w3_close() {
+  mySidebar.style.display = "none";
+  myOverlay.style.display = "none";
+}
+</script>
+
+</body>
+</html>

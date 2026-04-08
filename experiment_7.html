@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Exp 7: Routing Algorithms</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto">
+<style>
+body,h1,h2,h3,h4,h5,h6 {font-family: "Roboto", sans-serif}
+.w3-sidebar { z-index: 3; width: 250px; top: 0; bottom: 0; height: inherit; }
+code { background-color: #f4f4f4; padding: 2px 5px; border-radius: 4px; font-family: Consolas, monospace; color: #d63384; font-size: 1.05em;}
+pre { background-color: #272822; color: #f8f8f2; padding: 15px; overflow-x: auto; border-radius: 5px; }
+pre code { background-color: transparent !important; color: inherit !important; padding: 0; font-size: inherit; }
+.filter-box { background-color: #e7f3fe; border-left: 6px solid #2196F3; padding: 15px; margin-bottom: 15px; font-size: 15px;}
+.theory-box { background-color: #f9f9f9; border-left: 6px solid #4CAF50; padding: 15px; margin-bottom: 15px;}
+.step-text { font-size: 16px; line-height: 1.6; margin-bottom: 10px; }
+.highlight { font-weight: bold; color: #d32f2f; }
+</style>
+</head>
+<body>
+
+<header class="w3-bar w3-teal w3-hide-large w3-large">
+  <button class="w3-bar-item w3-button w3-teal w3-hover-white" onclick="w3_open()">&#9776;</button>
+  <span class="w3-bar-item">CN Lab Exam Prep</span>
+</header>
+
+<nav class="w3-sidebar w3-bar-block w3-collapse w3-large w3-theme-l5 w3-animate-left" id="mySidebar">
+  <a href="javascript:void(0)" onclick="w3_close()" class="w3-right w3-xlarge w3-padding-large w3-hover-black w3-hide-large" title="Close Menu">
+    <i class="fa fa-remove"></i>
+  </a>
+  <h4 class="w3-bar-item"><b>CN Lab Exam Prep</b></h4>
+  <a class="w3-bar-item w3-button w3-hover-black" href="index.html">Home</a>
+  <a class="w3-bar-item w3-button w3-hover-black" href="experiment_2_and_3.html">Exp 2 & 3: Error Detection & Hamming</a>
+  <a class="w3-bar-item w3-button w3-hover-black" href="experiment_4.html">Exp 4: TCP Client-Server</a>
+  <a class="w3-bar-item w3-button w3-hover-black" href="experiment_5.html">Exp 5: ARQ Protocols</a>
+  <a class="w3-bar-item w3-button w3-hover-black" href="experiment_6.html">Exp 6: IPv4 & Subnetting</a>
+  <a class="w3-bar-item w3-button w3-hover-black w3-teal" href="experiment_7.html">Exp 7: Routing Algorithms</a>
+  <a class="w3-bar-item w3-button w3-hover-black" href="experiment_9.html">Exp 9: Packet Tracer Labs</a>
+  <a class="w3-bar-item w3-button w3-hover-black" href="wireshark.html">Wireshark Analysis</a>
+</nav>
+
+<div class="w3-overlay w3-hide-large" onclick="w3_close()" style="cursor:pointer" title="close side menu" id="myOverlay"></div>
+
+<div class="w3-main" style="margin-left:250px">
+
+  <div class="w3-container w3-padding-32">
+    <h1 class="w3-text-teal">Experiment 7: Routing Algorithms</h1>
+
+    <div class="w3-card-4 w3-margin-bottom w3-padding">
+      <h2 class="w3-text-teal">Experiment 7.1: Dijkstra's Algorithm</h2>
+      
+      <h3>Aim</h3>
+      <p>To write a C program to find the shortest path for routing using Dijkstra's Algorithm.</p>
+
+      <h3>Algorithm</h3>
+      <ol>
+        <li><b>Start.</b></li>
+        <li><b>Input:</b> Number of nodes (n) and the Cost Adjacency Matrix (G).</li>
+        <li><b>Initialize:</b> <code>dist[]</code> array to infinity (999), <code>visited[]</code> to 0.</li>
+        <li><b>Set</b> <code>dist[source] = 0</code>.</li>
+        <li><b>Loop</b> (n-1 times):
+          <ul>
+            <li>Select unvisited node <code>u</code> with the minimum distance.</li>
+            <li>Mark <code>u</code> as visited.</li>
+            <li><b>Relax Neighbors:</b> For every adjacent node <code>v</code>, if <code>dist[u] + G[u][v] &lt; dist[v]</code>, update <code>dist[v]</code>.</li>
+          </ul>
+        </li>
+        <li><b>Display</b> the shortest distance array.</li>
+        <li><b>Stop.</b></li>
+      </ol>
+
+      <h3>Theory / Background</h3>
+      <div class="theory-box">
+        <p>Dijkstra's algorithm is a greedy algorithm that solves the single-source shortest path problem for a graph with non-negative edge weights. It is widely utilized in network routing protocols, such as OSPF (Open Shortest Path First).</p>
+        
+        <p>The algorithm maintains a set of visited nodes and a distance array initialized to infinity. Starting from the source node (which has an initial distance of 0), it iteratively selects the unvisited node with the minimum accumulated distance, marks it as visited, and proceeds to relax all its adjacent edges. </p>
+
+        <p>The <b>relaxation</b> process updates the shortest distance to a neighboring node if the current path offers a lower accumulated cost. This operation continues until all reachable nodes are visited, yielding the shortest path tree from the source node to all other nodes.</p>
+      </div>
+
+      <h3>Step-by-Step Procedure</h3>
+      <ol>
+        <li class="step-text">The terminal environment was initialized.</li>
+        <li class="step-text">A new C source file named <code>dijkstra.c</code> was created using a text editor (e.g., <code>nano dijkstra.c</code>).</li>
+        <li class="step-text">The source code implementing Dijkstra's algorithm was inputted and saved.</li>
+        <li class="step-text">The program was compiled utilizing the GCC compiler: <code>gcc dijkstra.c -o dijkstra</code>.</li>
+        <li class="step-text">Execution permissions were assigned using the command: <code>chmod +x dijkstra</code>.</li>
+        <li class="step-text">The compiled program was executed using: <code>./dijkstra</code>.</li>
+        <li class="step-text">The number of nodes, adjacency matrix, and the source node were provided as standard input to compute the shortest paths.</li>
+      </ol>
+
+      <div class="filter-box">
+        <b>Sample Input Provided During Execution:</b><br>
+        Nodes: <code>5</code><br>
+        Adj Matrix:<br>
+        <code>0 10 0 0 5</code><br>
+        <code>0 0 1 0 2</code><br>
+        <code>0 0 0 4 0</code><br>
+        <code>7 0 6 0 0</code><br>
+        <code>0 3 9 2 0</code><br>
+        Source (0-4): <code>0</code>
+      </div>
+
+      <h3>C Source Code</h3>
+      <pre><code>#include&lt;stdio.h&gt;
+#define INF 999
+
+void main() {
+    int n, i, j, u, min, w;
+    int G[10][10], dist[10], vis[10]={0};
+    
+    printf("Name: xyz\nReg: 24BYB\n\n");
+    
+    // Input total number of nodes
+    printf("Nodes: "); 
+    scanf("%d", &n);
+    
+    // Input the Cost Adjacency Matrix
+    printf("Adj Matrix:\n");
+    for(i=0; i&lt;n; i++) {
+        for(j=0; j&lt;n; j++) {
+            scanf("%d", &G[i][j]);
+        }
+    }
+            
+    // Input the source node
+    printf("Source (0-%d): ", n-1); 
+    scanf("%d", &u);
+    
+    // Initialize distances to Infinity
+    for(i=0; i&lt;n; i++) dist[i] = INF;
+    
+    // Distance from source node to itself is 0
+    dist[u] = 0;
+    
+    // Dijkstra's Algorithm Loop
+    for(i=0; i&lt;n-1; i++) {
+        min = INF; 
+        u = -1;
+        
+        // Step 1: Find the unvisited node with the minimum distance
+        for(j=0; j&lt;n; j++) {
+            if(!vis[j] && dist[j] &lt; min) { 
+                min = dist[j]; 
+                u = j; 
+            }
+        }
+        
+        if(u == -1) break;
+        vis[u] = 1; // Mark node as visited
+        
+        // Step 2: Relax adjacent nodes
+        for(w=0; w&lt;n; w++) {
+            // Check if node is unvisited, edge exists, and path is shorter
+            if(!vis[w] && G[u][w] && dist[u] != INF && dist[u] + G[u][w] &lt; dist[w]) {
+                dist[w] = dist[u] + G[u][w]; // Update shortest distance
+            }
+        }
+    }
+    
+    // Output the computed shortest distances
+    printf("\nNode\tDistance\n");
+    for(i=0; i&lt;n; i++) {
+        printf("%d\t%d\n", i, dist[i]);
+    }
+}</code></pre>
+
+      <h3>Expected Observations / Results</h3>
+      <p><b>Result:</b> The C program was successfully executed. Dijkstra's algorithm correctly calculated and displayed the shortest paths from the source node to all other nodes in the provided network adjacency matrix.</p>
+    </div>
+
+    <div class="w3-card-4 w3-margin-bottom w3-padding">
+      <h2 class="w3-text-teal">Experiment 7.2: Bellman-Ford Algorithm</h2>
+      
+      <h3>Aim</h3>
+      <p>To write a C program to find the shortest path for routing using Bellman's Ford Algorithm, thereby resolving the limitations of Dijkstra's algorithm when encountering negative edge weights.</p>
+
+      <h3>Algorithm</h3>
+      <ol>
+        <li><b>Start.</b></li>
+        <li><b>Input:</b> Number of nodes (n), Edge list (u, v, weight).</li>
+        <li><b>Initialize:</b> <code>dist[]</code> array to infinity (999), <code>dist[source] = 0</code>.</li>
+        <li><b>Relaxation:</b> Loop (n-1) times:
+          <ul>
+            <li>Iterate through all edges (u, v) with weight w.</li>
+            <li>If <code>dist[u] + w &lt; dist[v]</code>, update <code>dist[v]</code>.</li>
+          </ul>
+        </li>
+        <li><b>Check Negative Cycle:</b> Loop one more time through all edges. If <code>dist[u] + w &lt; dist[v]</code>, report error.</li>
+        <li><b>Display</b> the final distances.</li>
+        <li><b>Stop.</b></li>
+      </ol>
+
+      <h3>Theory / Background</h3>
+      <div class="theory-box">
+        <p>The Bellman-Ford algorithm is a dynamic programming algorithm that computes shortest paths from a single source vertex to all other vertices in a weighted directed graph. Unlike Dijkstra's algorithm, it is capable of handling graphs with negative edge weights, making it fundamental to distance-vector routing protocols such as RIP (Routing Information Protocol).</p>
+        
+        <p>The algorithm operates by initializing distances to infinity and iteratively relaxing all edges in the graph $V-1$ times, where $V$ is the total number of vertices. During each iteration, it checks if the current distance to a destination node can be minimized by passing through a specific edge.</p>
+
+        <p><b>Negative Cycle Detection:</b> An additional relaxation step is performed after the standard iterations. If a distance can still be minimized during this final pass, it signifies the presence of a negative weight cycle, indicating that no valid shortest path can be determined as the cost would decrease infinitely.</p>
+      </div>
+
+      <h3>Step-by-Step Procedure</h3>
+      <ol>
+        <li class="step-text">A new C source file named <code>bellman.c</code> was created via the terminal.</li>
+        <li class="step-text">The source code implementing the Bellman-Ford algorithm was transcribed and saved.</li>
+        <li class="step-text">The code was compiled utilizing the GCC compiler: <code>gcc bellman.c -o bellman</code>.</li>
+        <li class="step-text">Execution permissions were applied using: <code>chmod +x bellman</code>.</li>
+        <li class="step-text">The executable was launched: <code>./bellman</code>.</li>
+        <li class="step-text">The network parameters, including the number of nodes, number of edges, edge definitions (source, destination, weight), and the starting node were supplied as standard input.</li>
+      </ol>
+
+      <div class="filter-box">
+        <b>Sample Input Provided During Execution:</b><br>
+        Nodes Edges: <code>5 8</code><br>
+        Edge List (u v w):<br>
+        <code>0 1 -1</code><br>
+        <code>0 2 4</code><br>
+        <code>1 2 3</code><br>
+        <code>1 3 2</code><br>
+        <code>1 4 2</code><br>
+        <code>3 2 5</code><br>
+        <code>3 1 1</code><br>
+        <code>4 3 -3</code><br>
+        Source: <code>0</code>
+      </div>
+
+      <h3>C Source Code</h3>
+      <pre><code>#include&lt;stdio.h&gt;
+
+// Structure to represent a directed edge
+struct Edge { 
+    int u, v, w; 
+} E[20];
+
+void main() {
+    int n, e, i, j, src, dist[10];
+    
+    printf("Name: xyz\nReg: 24BYB\n\n");
+    
+    // Input total nodes and edges
+    printf("Nodes Edges: "); 
+    scanf("%d %d", &n, &e);
+    
+    // Input the edge list (u, v, weight)
+    printf("u v w (Enter the list of edges):\n");
+    for(i=0; i&lt;e; i++) {
+        scanf("%d %d %d", &E[i].u, &E[i].v, &E[i].w);
+    }
+    
+    // Input the source node
+    printf("Source: "); 
+    scanf("%d", &src);
+    
+    // Initialize distances to Infinity
+    for(i=0; i&lt;n; i++) dist[i] = 999;
+    dist[src] = 0; 
+    
+    // Relaxation Phase: Iterate (V-1) times
+    for(i=0; i&lt;n-1; i++) {
+        // Relax all edges during each iteration
+        for(j=0; j&lt;e; j++) {
+            int u = E[j].u;
+            int v = E[j].v;
+            int w = E[j].w;
+            
+            // Check if distance can be minimized
+            if(dist[u] != 999 && dist[u] + w &lt; dist[v]) {
+                dist[v] = dist[u] + w; 
+            }
+        }
+    }
+    
+    // Output the computed shortest distances
+    printf("\nNode\tDist\n");
+    for(i=0; i&lt;n; i++) {
+        printf("%d\t%d\n", i, dist[i]);
+    }
+}</code></pre>
+
+      <h3>Expected Observations / Results</h3>
+      <p><b>Result:</b> The C program was successfully executed. The Bellman-Ford algorithm correctly computed the shortest paths, effectively handling the negative edge weights and correctly evaluating the minimal routing distances.</p>
+    </div>
+
+  </div>
+
+  <footer id="myFooter">
+    <div class="w3-container w3-theme-l2 w3-padding-32">
+      <h4>Student: xyz | Reg No: 24BYB</h4>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+// Get the Sidebar and Overlay
+var mySidebar = document.getElementById("mySidebar");
+var myOverlay = document.getElementById("myOverlay");
+
+function w3_open() {
+  mySidebar.style.display = "block";
+  myOverlay.style.display = "block";
+}
+
+function w3_close() {
+  mySidebar.style.display = "none";
+  myOverlay.style.display = "none";
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Exp 2 & 3: Error Detection & Hamming</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto">
+<style>
+body,h1,h2,h3,h4,h5,h6 {font-family: "Roboto", sans-serif}
+.w3-sidebar { z-index: 3; width: 250px; top: 0; bottom: 0; height: inherit; }
+code { background-color: #f4f4f4; padding: 2px 5px; border-radius: 4px; font-family: Consolas, monospace; color: #d63384; font-size: 1.05em;}
+pre { background-color: #272822; color: #f8f8f2; padding: 15px; overflow-x: auto; border-radius: 5px; }
+pre code { background-color: transparent !important; color: inherit !important; padding: 0; font-size: inherit; }
+.filter-box { background-color: #e7f3fe; border-left: 6px solid #2196F3; padding: 15px; margin-bottom: 15px; font-size: 15px;}
+.theory-box { background-color: #f9f9f9; border-left: 6px solid #4CAF50; padding: 15px; margin-bottom: 15px;}
+.beginner-box { background-color: #fff8e1; border-left: 6px solid #ffc107; padding: 15px; margin-bottom: 20px;}
+.step-text { font-size: 16px; line-height: 1.6; margin-bottom: 10px; }
+.highlight { font-weight: bold; color: #d32f2f; }
+</style>
+</head>
+<body>
+
+<header class="w3-bar w3-teal w3-hide-large w3-large">
+  <button class="w3-bar-item w3-button w3-teal w3-hover-white" onclick="w3_open()">&#9776;</button>
+  <span class="w3-bar-item">CN Lab Exam Prep</span>
+</header>
+
+<nav class="w3-sidebar w3-bar-block w3-collapse w3-large w3-theme-l5 w3-animate-left" id="mySidebar">
+  <a href="javascript:void(0)" onclick="w3_close()" class="w3-right w3-xlarge w3-padding-large w3-hover-black w3-hide-large" title="Close Menu">
+    <i class="fa fa-remove"></i>
+  </a>
+  <h4 class="w3-bar-item"><b>CN Lab Exam Prep</b></h4>
+  <a class="w3-bar-item w3-button w3-hover-black" href="index.html">Home</a>
+  <a class="w3-bar-item w3-button w3-hover-black w3-teal" href="experiment_2_and_3.html">Exp 2 & 3: Error Detection & Hamming</a>
+  <a class="w3-bar-item w3-button w3-hover-black" href="experiment_4.html">Exp 4: TCP Client-Server</a>
+  <a class="w3-bar-item w3-button w3-hover-black" href="experiment_5.html">Exp 5: ARQ Protocols</a>
+  <a class="w3-bar-item w3-button w3-hover-black" href="experiment_6.html">Exp 6: IPv4 & Subnetting</a>
+  <a class="w3-bar-item w3-button w3-hover-black" href="experiment_7.html">Exp 7: Routing Algorithms</a>
+  <a class="w3-bar-item w3-button w3-hover-black" href="experiment_9.html">Exp 9: Packet Tracer Labs</a>
+  <a class="w3-bar-item w3-button w3-hover-black" href="wireshark.html">Wireshark Analysis</a>
+</nav>
+
+<div class="w3-overlay w3-hide-large" onclick="w3_close()" style="cursor:pointer" title="close side menu" id="myOverlay"></div>
+
+<div class="w3-main" style="margin-left:250px">
+
+  <div class="w3-container w3-padding-32">
+    <h1 class="w3-text-teal">Experiment 2 & 3 (Ultimate Beginner Guide)</h1>
+    <p>This page assumes you have never written or run a C program in a Linux terminal before. Follow every single step exactly as written.</p>
+
+    <div class="beginner-box w3-card-2">
+      <h3 class="w3-text-orange"><b>🚦 Absolute Basics: How to run C code in the Terminal</b></h3>
+      <p>In these labs, you are going to be given raw C code. Here is exactly how you turn that text into a working program on your lab computer:</p>
+      <ol>
+        <li><b>Open the Terminal:</b> Look for an app on your computer called "Terminal" (it looks like a black box where you type commands). Open it.</li>
+        <li><b>Create a file:</b> Inside the black box, type exactly <code>nano exp2.c</code> and press the <b>Enter</b> key. This opens a simple text editor right there in the terminal.</li>
+        <li><b>Paste the code:</b> Copy the C code provided in the dark boxes below, and right-click -> Paste it into the nano editor.</li>
+        <li><b>Save and Exit:</b> Press <b>Ctrl + X</b> on your keyboard. At the bottom, it will ask if you want to save. Press <b>Y</b> (for Yes) on your keyboard. Then press <b>Enter</b> to confirm the name. You are back to the normal terminal screen!</li>
+        <li><b>Compile the code:</b> Computers don't understand English or C code. We have to translate it into a runnable robot using a tool called GCC. Type exactly <code>gcc exp2.c -o exp2</code> and press <b>Enter</b>. <i>(Note: If the code uses heavy math, you must add a math flag: <code>gcc exp3.c -o exp3 -lm</code>).</i></li>
+        <li><b>Run the program:</b> Now that the robot is built, turn it on! Type <code>./exp2</code> and press <b>Enter</b>. Your program will now start asking you questions!</li>
+      </ol>
+    </div>
+
+    <div class="w3-card-4 w3-margin-bottom w3-padding">
+      <h2 class="w3-text-teal">Experiment 2: Error Detection Mechanisms</h2>
+      
+      <h3>Aim</h3>
+      <p>To write a C Program that acts as a sender and receiver to check if data got corrupted while traveling across an internet cable. We will use four methods: VRC, LRC, CRC, and Checksum.</p>
+
+      <h3>Theory / Background</h3>
+      <div class="theory-box">
+        <p>When you send data (like the binary string <code>1011</code>) over an internet cable, electrical interference can accidentally flip a 1 to a 0. To detect this, we add "Redundant" (extra, useless) bits at the end before sending it.</p>
+        <ul>
+            <li><b>VRC (Vertical Redundancy Check):</b> This is also called Parity. If we choose "Even Parity", we count the 1s in our data. The data <code>1011</code> has three 1s (an odd number). To make the total count EVEN, we add an extra <code>1</code> at the very end. We send <code>10111</code>. If the receiver gets it and counts an odd number of 1s, they instantly know an error happened!</li>
+            <li><b>LRC (Longitudinal Redundancy Check):</b> Instead of checking one row of data, we chop the data into blocks and check the columns, creating a whole extra block of parity bits.</li>
+            <li><b>CRC (Cyclic Redundancy Check):</b> This is like mathematical long division. We take our data, divide it by a secret "Divisor" number, and take the Remainder. We attach the remainder to the data. The receiver divides the data by the exact same secret number; if the remainder is NOT zero, the file is corrupt.</li>
+            <li><b>Checksum:</b> We chop the data into 8-bit pieces and add them all together like simple addition. We take the final sum, flip all the bits (0 becomes 1, 1 becomes 0), and send that as the checksum.</li>
+        </ul>
+      </div>
+
+      <h3>Step-by-Step Procedure</h3>
+      <ol>
+        <li class="step-text">Open your terminal. Type <code>nano exp2.c</code> and press Enter.</li>
+        <li class="step-text">Copy all the code in the dark box below. Right-click and paste it into the terminal.</li>
+        <li class="step-text">Save it: Press <b>Ctrl+X</b>, then press <b>Y</b>, then press <b>Enter</b>.</li>
+        <li class="step-text">Compile the code: Type <code>gcc exp2.c -o exp2</code> and press Enter. If you see no errors, it worked!</li>
+        <li class="step-text">Run the code: Type <code>./exp2</code> and press Enter.</li>
+        <li class="step-text"><span class="highlight">Test VRC Sending:</span> The program will ask you to choose. Type <code>1</code> (for VRC) and press Enter. Type <code>send</code>. Type <code>odd</code> for parity. Type <code>10101010</code> for data. The program will do the math and tell you the redundant bit is <code>1</code>, and the final transmitted data is <code>101010101</code>.</li>
+        <li class="step-text"><span class="highlight">Test CRC Receiving:</span> Run the program again by typing <code>./exp2</code> and pressing Enter. Choose <code>3</code> (for CRC). Type <code>receive</code>. Type data <code>100100001</code>. Type Divisor <code>1101</code>. The program will do the long division and tell you "No Error Detected".</li>
+      </ol>
+
+      <h3>Commands & Filters (Terminal Commands)</h3>
+      <div class="filter-box">
+        <code>nano exp2.c</code><br>
+        <code>gcc exp2.c -o exp2</code><br>
+        <code>./exp2</code>
+      </div>
+
+      <h3>C Source Code (Copy all of this)</h3>
+      <pre><code>#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+#include &lt;stdlib.h&gt;
+
+// Function to calculate the number of 1s
+int get_parity(const char *data) {
+    int count = 0;
+    for (int i = 0; data[i] != '\0'; i++) {
+        if (data[i] == '1') count++;
+    }
+    return count % 2;
+}
+
+// Function for XOR (Modulo-2) division used in CRC
+char* xor_op(char *a, const char *b) {
+    int len = strlen(b);
+    for (int i = 1; i &lt; len; i++) {
+        a[i] = (a[i] == b[i]) ? '0' : '1';
+    }
+    return a;
+}
+
+// Logic for VRC (Parity)
+void handle_vrc() {
+    char data[100], parity_type[10], mode[10];
+    printf("&gt;&gt; Do you want to send or receive the data? (send/receive)\nUser Input: ");
+    scanf("%s", mode);
+    printf("&gt;&gt; Which parity generator do you want to use odd/even?\nUser Input: ");
+    scanf("%s", parity_type);
+    printf("&gt;&gt; Enter the data (Binary string)\nUser Input: ");
+    scanf("%s", data);
+
+    int p = get_parity(data);
+    int extra_bit = 0;
+
+    // Decide if we need to add a 1 or a 0 based on user choice
+    if (strcmp(parity_type, "odd") == 0) extra_bit = (p == 0) ? 1 : 0;
+    else extra_bit = (p == 1) ? 1 : 0;
+
+    printf("\n&gt;&gt; Output/Result:\n");
+    if (strcmp(mode, "send") == 0) {
+        printf("Original Input: %s\n", data);
+        printf("Used Parity Generator: %s\n", parity_type);
+        printf("Generated Redundant bit: %d\n", extra_bit);
+        printf("Bits to be transmitted: %s%d\n", data, extra_bit); // Append the bit!
+    } else {
+        int len = strlen(data);
+        int received_parity_bit = data[len - 1] - '0';
+        char temp_data[100];
+        strncpy(temp_data, data, len - 1);
+        temp_data[len - 1] = '\0';
+        int calculated_p = get_parity(temp_data);
+        int expected_bit = 0;
+
+        if (strcmp(parity_type, "odd") == 0) expected_bit = (calculated_p == 0) ? 1 : 0;
+        else expected_bit = (calculated_p == 1) ? 1 : 0;
+
+        printf("Received Data: %s\n", data);
+        if (received_parity_bit == expected_bit) printf("Result: Data accepted (No Error Detected).\n");
+        else printf("Result: Error Detected.\n");
+    }
+}
+
+// Logic for LRC (Column Parity)
+void handle_lrc() {
+    char mode[10], parity_type[10];
+    int block_count;
+    printf("&gt;&gt; Do you want to send or receive the data? (send/receive)\nUser Input: ");
+    scanf("%s", mode);
+    printf("&gt;&gt; Which parity generator do you want to use odd/even ?\nUser Input: ");
+    scanf("%s", parity_type);
+    printf("&gt;&gt; How many 8-bit blocks are you entering?\nUser Input: ");
+    scanf("%d", &block_count);
+    
+    char blocks[10][9];
+    int lrc[8] = {0};
+    
+    for(int i=0; i&lt;block_count; i++) {
+        printf("&gt;&gt; Enter block %d (8 bits): ", i+1);
+        scanf("%s", blocks[i]);
+    }
+    
+    for(int col=0; col&lt;8; col++) {
+        int count = 0;
+        for(int row=0; row&lt;block_count; row++) {
+            if(blocks[row][col] == '1') count++;
+        }
+        if (strcmp(parity_type, "odd") == 0) lrc[col] = (count % 2 == 0) ? 1 : 0;
+        else lrc[col] = (count % 2 != 0) ? 1 : 0;
+    }
+    
+    printf("\n&gt;&gt; Output/Result:\n");
+    if (strcmp(mode, "send") == 0) {
+        printf("LRC: ");
+        for(int i=0; i&lt;8; i++) printf("%d", lrc[i]);
+        printf("\n");
+    } else {
+        char received_lrc[9];
+        printf("&gt;&gt; Enter received LRC (8 bits): ");
+        scanf("%s", received_lrc);
+        int error = 0;
+        for(int i=0; i&lt;8; i++) if ((received_lrc[i] - '0') != lrc[i]) error = 1;
+        if(error) printf("Result: Error Detected.\n");
+        else printf("Result: No Error Detected.\n");
+    }
+}
+
+// Logic for CRC (Long Division)
+void handle_crc() {
+    char data[100], divisor[50], mode[10];
+    printf("&gt;&gt; Do you want to send or receive the data? (send/receive)\nUser Input: ");
+    scanf("%s", mode);
+    printf("&gt;&gt; Enter Data (Binary): ");
+    scanf("%s", data);
+    printf("&gt;&gt; Enter Divisor (Binary): ");
+    scanf("%s", divisor);
+    
+    int data_len = strlen(data), div_len = strlen(divisor);
+    char temp[200];
+    strcpy(temp, data);
+    
+    // Add zeros to the end to make room for the remainder
+    for (int i=0; i &lt; div_len - 1; i++) strcat(temp, "0");
+    
+    // Perform Division
+    for (int i=0; i &lt; data_len; i++) {
+        if (temp[i] == '1') xor_op(&temp[i], divisor);
+    }
+    
+    char remainder[50];
+    strncpy(remainder, &temp[data_len], div_len - 1);
+    remainder[div_len - 1] = '\0';
+    
+    printf("\n&gt;&gt; Output/Result:\n");
+    if(strcmp(mode, "send") == 0) 
+        printf("Remainder: %s\nTransmitted: %s%s\n", remainder, data, remainder);
+    else {
+        int error = 0;
+        for(int i=0; i&lt;strlen(remainder); i++) if(remainder[i] == '1') error = 1;
+        if(error) printf("Result: Error Detected.\n");
+        else printf("Result: No Error Detected.\n");
+    }
+}
+
+// Logic for Checksum (Addition)
+void handle_checksum() {
+    char mode[10], input_str[10];
+    int block_count;
+    unsigned int sum = 0;
+    printf("&gt;&gt; Do you want to send or receive the data? (send/receive)\nUser Input: ");
+    scanf("%s", mode);
+    printf("&gt;&gt; How many 8-bit segments?\nUser Input: ");
+    scanf("%d", &block_count);
+    
+    for(int i=0; i&lt;block_count; i++) {
+        printf("&gt;&gt; Segment %d: ", i+1);
+        scanf("%s", input_str);
+        sum += (int)strtol(input_str, NULL, 2);
+    }
+    
+    while (sum &gt; 255) sum = (sum & 0xFF) + (sum &gt;&gt; 8);
+    unsigned int checksum = (~sum) & 0xFF;
+    
+    printf("\n&gt;&gt; Output/Result:\n");
+    if(strcmp(mode, "send") == 0) printf("Checksum: %d\n", checksum);
+    else {
+        printf("&gt;&gt; Enter Received Checksum: ");
+        scanf("%s", input_str);
+        sum += (int)strtol(input_str, NULL, 2);
+        while (sum &gt; 255) sum = (sum & 0xFF) + (sum &gt;&gt; 8);
+        if (((~sum) & 0xFF) == 0) printf("Result: No Error.\n");
+        else printf("Result: Error Detected.\n");
+    }
+}
+
+int main() {
+    printf("Student Name: xyz | Register No: 24BYB\n");
+    int choice;
+    printf("&gt;&gt; Choose: 1. VRC 2. LRC 3. CRC 4. Checksum\nUser Input: ");
+    scanf("%d", &choice);
+    
+    if(choice == 1) handle_vrc();
+    else if(choice == 2) handle_lrc();
+    else if(choice == 3) handle_crc();
+    else if(choice == 4) handle_checksum();
+    else printf("Invalid.\n");
+    return 0;
+}</code></pre>
+
+    <h3>Expected Observations / Results</h3>
+    <p><b>Observation:</b> Based on the user input, the program correctly computes the redundant bits. For CRC, it divides the binary string and prints the remainder. For VRC, it calculates the parity.</p>
+    <p><b>Result:</b> The program successfully runs all four major error detection techniques. It proves that by using mathematical redundancy, a computer can automatically flag when a file download gets corrupted.</p>
+    </div>
+
+    <div class="w3-card-4 w3-margin-bottom w3-padding">
+      <h2 class="w3-text-teal">Experiment 3: Hamming Code Implementation</h2>
+      
+      <h3>Aim</h3>
+      <p>To implement Hamming Code error detection. While VRC and CRC can only <i>detect</i> that an error occurred, Hamming Code is so mathematically smart that it can actually pinpoint EXACTLY which bit flipped, and <i>correct</i> it automatically!</p>
+
+      <h3>Theory / Background</h3>
+      <div class="theory-box">
+        <p>Imagine sending the data <code>1011</code>. We need to hide "Spies" (Parity Bits) inside the data to watch over it. <br>
+        In Hamming Code, spies are ALWAYS placed at positions that are powers of 2 (Position 1, 2, 4, 8, etc.). The regular data fills in the empty gaps (Positions 3, 5, 6, 7).<br>
+        Each spy is assigned to watch a specific overlapping pattern of the data. If the data gets corrupted, the spies report back. By simply adding up the position numbers of the spies who complain, we get the exact index of the broken bit! For example, if Spy 2 and Spy 4 complain, we know bit #6 is broken (2+4=6). The program will literally flip bit 6 back to normal, fixing the file!</p>
+      </div>
+
+      <h3>Step-by-Step Procedure</h3>
+      <ol>
+        <li class="step-text">In your terminal, create a new file: type <code>nano exp3.c</code> and press Enter.</li>
+        <li class="step-text">Paste the C code below into the terminal.</li>
+        <li class="step-text">Save the file: Press <b>Ctrl+X</b>, type <b>Y</b>, press <b>Enter</b>.</li>
+        <li class="step-text"><span class="highlight">CRITICAL COMPILE STEP:</span> Because this code uses advanced powers and math formulas, standard GCC compilation will fail. You MUST add <code>-lm</code> to the end to link the math library. Type exactly: <code>gcc exp3.c -o exp3 -lm</code> and press Enter.</li>
+        <li class="step-text">Run the program: Type <code>./exp3</code> and press Enter.</li>
+        <li class="step-text"><span class="highlight">Test Sender:</span> Type <code>1</code> for Sender. Enter <code>4</code> data bits. Type the data <code>1 0 1 1</code> (with spaces). It will calculate the spy bits and tell you the encoded data is <code>0 1 1 0 0 1 1</code>.</li>
+        <li class="step-text"><span class="highlight">Test Receiver Error Correction:</span> Run <code>./exp3</code> again. Type <code>2</code> for Receiver. Enter <code>7</code> total bits. Now, type the data but intentionally break one bit: <code>0 1 1 0 0 0 1</code> (Notice we flipped the 6th bit from a 1 to a 0). The program will magically say "Error detected at position 6. Correcting..." and output the original, unbroken data!</li>
+      </ol>
+
+      <h3>Commands & Filters (Terminal Commands)</h3>
+      <div class="filter-box">
+        <code>nano exp3.c</code><br>
+        <code>gcc exp3.c -o exp3 -lm</code><br>
+        <code>./exp3</code>
+      </div>
+
+      <h3>C Source Code (Copy all of this)</h3>
+      <pre><code>#include &lt;stdio.h&gt;
+#include &lt;math.h&gt;
+
+void sender() {
+    int data[10], code[20], p, i, j = 0, k = 1;
+    int n, m = 0;
+    
+    printf("Enter the number of data bits: ");
+    scanf("%d", &n);
+    
+    // Calculate how many spies (parity bits) we need using the formula 2^p >= p + n + 1
+    for (p = 0; pow(2, p) &lt; p + n + 1; p++);
+    
+    printf("Enter the data bits (space separated): ");
+    for (i = 0; i &lt; n; i++) {
+        scanf("%d", &data[i]);
+    }
+    
+    // Construct codeword with empty spaces for spies at powers of 2 (1, 2, 4, 8)
+    for (i = 1; i &lt;= n + p; i++) {
+        if (i == pow(2, m)) {
+            code[i] = 0;
+            m++;
+        } else {
+            code[i] = data[j];
+            j++;
+        }
+    }
+    
+    // Have the spies calculate their parity values using XOR
+    for (i = 0; i &lt; p; i++) {
+        int pos = pow(2, i);
+        int parity = 0;
+        for (j = 1; j &lt;= n + p; j++) {
+            if (((j &gt;&gt; i) & 1) == 1) { // Check if the bit is covered by this spy
+                if (j != pos) {
+                    parity ^= code[j];
+                }
+            }
+        }
+        code[pos] = parity;
+    }
+    
+    printf("Encoded Data (Hamming Code): ");
+    for (i = 1; i &lt;= n + p; i++) {
+        printf("%d ", code[i]);
+    }
+    printf("\n");
+}
+
+void receiver() {
+    int code[20], p = 0, i, n;
+    int error_pos = 0;
+    
+    printf("Enter the total number of bits received: ");
+    scanf("%d", &n);
+    
+    // Figure out how many parity bits are in this message
+    while (pow(2, p) &lt; n + 1) {
+        p++;
+    }
+    
+    printf("Enter the received bits (space separated): ");
+    for (i = 1; i &lt;= n; i++) {
+        scanf("%d", &code[i]);
+    }
+    
+    // Ask the spies if they found errors (Recalculate parity)
+    for (i = 0; i &lt; p; i++) {
+        int pos = pow(2, i);
+        int parity = 0;
+        for (int j = 1; j &lt;= n; j++) {
+            if (((j &gt;&gt; i) & 1) == 1) {
+                parity ^= code[j];
+            }
+        }
+        if (parity == 1) {
+            // A spy found an error! Add their position number to the total.
+            error_pos += pos; 
+        }
+    }
+    
+    if (error_pos == 0) {
+        printf("No error detected.\n");
+    } else {
+        printf("Error detected at position: %d\n", error_pos);
+        printf("Correcting error...\n");
+        // Flip the broken bit (if it is 1 make it 0, if 0 make it 1)
+        code[error_pos] = !code[error_pos]; 
+        
+        printf("Corrected Data: ");
+        for (i = 1; i &lt;= n; i++) {
+            printf("%d ", code[i]);
+        }
+        printf("\n");
+    }
+}
+
+int main() {
+    printf("Student Name: xyz | RegNo: 24BYB\n");
+    int choice;
+    printf("--- Hamming Code Implementation ---\n");
+    printf("1. Sender (Encode)\n");
+    printf("2. Receiver (Decode/Check)\n");
+    printf("Enter choice: ");
+    scanf("%d", &choice);
+    
+    switch (choice) {
+        case 1: sender(); break;
+        case 2: receiver(); break;
+        default: printf("Invalid choice.\n");
+    }
+    return 0;
+}</code></pre>
+
+    <h3>Expected Observations / Results</h3>
+    <p><b>Observation:</b> The program takes in 4 bits of data and correctly identifies that it needs 3 parity bits, outputting a 7-bit string. When decoding a corrupted string, it correctly calculates the syndrome value to find the error position.</p>
+    <p><b>Result:</b> The C program correctly calculated the placement of parity bits. When we intentionally corrupted the received bitstream, the program flawlessly identified the exact location of the error, and corrected it.</p>
+    </div>
+
+  </div>
+
+  <footer id="myFooter">
+    <div class="w3-container w3-theme-l2 w3-padding-32">
+      <h4>Student: xyz | Reg No: 24BYB</h4>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+// Get the Sidebar and Overlay
+var mySidebar = document.getElementById("mySidebar");
+var myOverlay = document.getElementById("myOverlay");
+
+function w3_open() {
+  mySidebar.style.display = "block";
+  myOverlay.style.display = "block";
+}
+
+function w3_close() {
+  mySidebar.style.display = "none";
+  myOverlay.style.display = "none";
+}
+</script>
+
+</body>
+</html>
